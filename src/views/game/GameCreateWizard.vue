@@ -359,7 +359,8 @@ const vsTeamOnly = computed(() => {
 const vsIsFriend = computed(() => !!vsUser.value && friends.value.some((f) => f.id === vsUser.value.id))
 function clearVs() {
   vsUser.value = null
-  const { vs, ...rest } = route.query
+  const rest = { ...route.query }
+  delete rest.vs
   router.replace({ path: route.path, query: rest })
 }
 const creating = ref(false)

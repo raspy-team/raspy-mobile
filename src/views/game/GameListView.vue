@@ -27,9 +27,11 @@
     <ImprovPulse variant="home" />
 
     <!-- 지금 할 것 하나는 주 버튼으로 (11/14 전수 평가: 홈에 흰 버튼이 하나도 없어 눈이 갈 곳이 없었다) -->
+    <!-- 경기 만들기를 맨 위 주 버튼으로 (11/28 고병연: 동네 경기 머리의 +가 너무 작았다). 앱 게임 한 판은 반으로 줄여 옆에 -->
     <div class="flex gap-2">
-      <UiButton class="flex-1" icon="gamepad" to="/games">앱 게임 한 판</UiButton>
-      <UiButton variant="secondary" icon="user-plus" @click="inviteFriend('home')">친구 부르기</UiButton>
+      <UiButton class="flex-[1.3] min-w-0 whitespace-nowrap !px-3" icon="plus" @click="router.push('/create-game')">경기 만들기</UiButton>
+      <UiButton class="flex-1 min-w-0 whitespace-nowrap !px-3" variant="secondary" to="/games">앱 게임</UiButton>
+      <UiButton class="flex-1 min-w-0 whitespace-nowrap !px-3" variant="secondary" @click="inviteFriend('home')">친구 부르기</UiButton>
     </div>
 
     <!-- 머리줄은 동네 이름 하나로 (11/14 폰으로 한 바퀴): '동네 경기' 제목과 '합정동 근처 동네 14곳 경기까지' 줄이 같은 말을 두 번 했다.
@@ -40,7 +42,6 @@
         <h2 v-else class="t-heading">전국 경기</h2>
         <div class="flex items-center -mr-2 shrink-0">
           <UiIconButton icon="map" label="지도로 보기" @click="router.push('/map')" />
-          <UiIconButton icon="plus" label="경기 만들기" @click="router.push('/create-game')" />
         </div>
       </div>
       <!-- 동네를 안 정한 사람에게: 작은 밑줄 글 한 줄(동네 줄의 '동네를 고르면…')뿐이라 정하라는 말이 없는 것과 같았다 (11/15 고병연).
@@ -78,7 +79,7 @@
 
       <UiCard v-else-if="!games.length">
         <UiEmptyState mascot="match" title="아직 모집 중인 경기가 없어요" description="위의 +로 첫 경기를 열 수 있어요">
-          <!-- 버튼은 모두 뺐다: 경기 만들기는 위 '동네 경기'의 +, 범위는 동네 줄, 앱 게임은 맨 위와 겹쳤다 (11/13 고병연) -->
+          <!-- 버튼은 모두 뺐다: 경기 만들기는 맨 위 버튼, 범위는 동네 줄, 앱 게임은 맨 위와 겹쳤다 (11/13 고병연) -->
         </UiEmptyState>
       </UiCard>
 

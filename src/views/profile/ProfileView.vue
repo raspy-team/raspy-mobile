@@ -90,8 +90,8 @@
       <!-- 한 판 붙자 (11/13 도전 하나로): 사람에게 보내는 길은 링크와 여기 프로필 -->
       <!-- 붙었던 상대면 나와의 전적을 '한 판 붙자' 바로 위에 (quality-rules S4-1: 맞수인지 아닌지가 상대 프로필에 없었다). 내 쪽에서 본 승패다 -->
       <p v-if="h2h && !user.isMe" class="t-label !text-fg text-center mt-4 tabular-nums">나와의 맞대결 {{ h2h.games }}전 {{ h2h.wins }}승 {{ h2h.draws ? `${h2h.draws}무 ` : '' }}{{ h2h.losses }}패</p>
-      <UiButton v-if="!user.isMe && !user.isBot" block class="mt-2" icon="fas fa-gamepad" @click="oneGameOpen = true">한 판 붙자</UiButton>
-      <OneGameSheet v-if="!user.isMe && !user.isBot" v-model="oneGameOpen" :user-id="user.id" :name="user.nickname" :rules="user.top3Rules" />
+      <!-- 누르면 이 사람이 상대로 정해진 경기 만들기로 (11/28 고병연: 앱 게임 목록이 먼저 떴다) -->
+      <UiButton v-if="!user.isMe && !user.isBot" block class="mt-2" icon="fas fa-gamepad" :to="{ path: '/create-game', query: { vs: user.id } }">한 판 붙자</UiButton>
       <!-- 내 규칙: 홈 첫 화면에서 옮겨 왔다 (목적 판정 11/11 4번). 동호회는 뺐다 (11/13 앱 기능 좁히기: 카톡이 더 잘한다) -->
       <!-- 꾸미기도 여기서: 광장(밤 10~11시)으로만 갈 수 있어 하루 23시간은 해낸 일로 얻은 꾸미기를 쓸 길이 없었다 (11/13 실제 기기 한 바퀴) -->
       <div v-if="user.isMe" class="mt-2 grid grid-cols-2 gap-2">
@@ -306,7 +306,6 @@
 import { useSettled } from '@/stores/net'
 import { API_BASE_URL } from '@/config/server'
 import RuleThumb from '../../components/rule/RuleThumb.vue'
-import OneGameSheet from '../../components/game/OneGameSheet.vue'
 import TrustCard from '../../components/profile/TrustCard.vue'
 import LiveRecordLine from '../../components/live/LiveRecordLine.vue'
 // 프로필 (/profile/0 = 나, /profile/:id = 다른 사람)
@@ -360,7 +359,6 @@ const reload = () => {
 const friend = ref({ sent: false, isFriend: false, received: false })
 const busy = ref(false)
 const menuOpen = ref(false)
-const oneGameOpen = ref(false)
 const reportOpen = ref(false)
 const reportReason = ref('')
 const reportDetail = ref('')

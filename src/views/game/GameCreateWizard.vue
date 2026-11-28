@@ -71,6 +71,8 @@
         <p v-if="dangerous" class="t-caption text-danger -mt-6 mb-8">다칠 수 있는 규칙이라 만 19세 이상만 할 수 있어요. 프로필 편집에서 나이를 넣어 두세요.</p>
 
         <!-- 언제쯤: 열린 경기를 보는 사람이 신청할지 정하는 데 가장 필요한 정보. 정확한 시간은 상대와 함께 -->
+        <!-- 친구가 아닌 정해진 상대에게는 '붙자'만 간다(규칙 하나): 언제·어떻게를 골라도 실리지 않아 숨긴다. 받은 뒤 내 경기에서 정한다 -->
+        <template v-if="!(vsUser && !vsIsFriend)">
         <h2 class="t-heading">언제쯤 할까요?</h2>
         <div class="flex flex-wrap gap-2 mt-3" :class="when === EXACT ? 'mb-3' : 'mb-8'">
           <UiChip v-for="w in WHEN" :key="w.label" :selected="when === w.label" @click="when = w.label">{{ w.label }}</UiChip>
@@ -88,9 +90,11 @@
         <UiInput v-if="isRemote(venue)" v-model="venueDetail" class="mt-3" :placeholder="VENUES.find((v) => v.value === venue)?.placeholder" />
         <p v-if="isRemote(venue)" class="t-caption mt-2">장소가 없어서 동네와 상관없이 전국에서 보여요.</p>
         <div class="mb-8"></div>
+        </template>
 
         <!-- 몇 명이서: 규칙이 팀·여럿을 받을 때만 보인다 -->
-        <template v-if="formats.length > 1">
+        <!-- 상대가 정해져 왔으면(프로필의 '한 판 붙자') 1:1이다 -->
+        <template v-if="formats.length > 1 && !vsUser">
           <h2 class="t-heading">몇 명이서 할까요?</h2>
           <div class="flex flex-wrap gap-2 mt-3">
             <UiChip v-for="f in formats" :key="f.value" :selected="format === f.value" @click="pickFormat(f.value)">{{ f.label }}</UiChip>
@@ -107,6 +111,22 @@
         <h2 class="t-heading">{{ format === 'DUEL' ? '누구와 겨룰까요?' : '어떻게 모을까요?' }}</h2>
         <p class="t-caption mt-1 mb-3">시간·장소는 나중에 내 경기에서 언제든 정하거나 바꿀 수 있어요.</p>
 
+        <!-- 프로필의 '한 판 붙자'로 왔다 (11/28 고병연): 상대는 정해져 있다. 친구면 바로 경기를 잡고, 아니면 붙자고 보낸다(받으면 경기가 된다) -->
+        <template v-if="vsUser">
+          <UiCard class="flex items-center gap-3">
+            <UiAvatar :src="vsUser.avatar" :name="vsUser.nickname" :user-id="vsUser.id" size="sm" />
+            <div class="flex-1 min-w-0">
+              <p class="t-heading truncate">{{ vsUser.nickname }}</p>
+              <p class="t-caption" :class="vsTeamOnly ? 'text-danger' : ''">{{ vsTeamOnly ? '이 규칙은 여럿이 해요. 1:1 규칙으로 바꿔 주세요' : vsIsFriend ? '친구 · 바로 경기가 잡혀요' : '받으면 경기가 돼요' }}</p>
+            </div>
+            <UiButton variant="ghost" size="sm" @click="clearVs">바꾸기</UiButton>
+          </UiCard>
+          <UiButton block size="lg" class="mt-8" :loading="creating" :disabled="creating || friendsLoading || vsTeamOnly" @click="vsIsFriend ? create(vsUser) : ask(vsUser)">
+            {{ vsIsFriend ? `${vsUser.nickname}님과 경기 열기` : `${vsUser.nickname}님에게 붙자고 보내기` }}
+          </UiButton>
+        </template>
+        <template v-else>
+
         <!-- 고르는 것은 칩, 이 화면의 할 일은 아래 주 버튼 하나 (quality-rules H-1·H-2: 회색 줄 둘이 주 행동이라 눈이 흰 칩으로 갔다) -->
         <div class="flex flex-wrap gap-2">
           <UiChip v-for="opt in options" :key="opt.value" :selected="who === opt.value" :icon="opt.icon" @click="who = opt.value">{{ opt.title }}</UiChip>
@@ -115,6 +135,7 @@
         <UiButton block size="lg" class="mt-8" :loading="creating && !friend" :disabled="creating" @click="who === 'friend' && options.length > 1 ? (friendsOpen = true) : createAnyone()">
           {{ who === 'friend' && options.length > 1 ? '친구 고르기' : '경기 열기' }}
         </UiButton>
+        </template>
       </template>
     </main>
 
@@ -242,7 +263,7 @@ watch(rule, (r) => {
     venue.value = 'ONLINE'
     if (!venueDetail.value) venueDetail.value = r.extGameLabel || ''
   }
-  if (!r || route.query.format) return
+  if (!r || route.query.format || vsId) return
   const parties = (r.category?.parties || []).map((p) => p.key)
   const only = (k) => parties.includes(k) && !parties.includes('SOLO') && !parties.includes('DUO')
   if (only('TEAM') && format.value !== 'TEAMS') pickFormat('TEAMS')
@@ -326,6 +347,21 @@ function pickSport(s) {
   feel('select')
 }
 const friend = ref(null)
+// 정해진 상대 (?vs=사용자 번호, 프로필의 '한 판 붙자')
+const vsId = Number(route.query.vs) || 0
+const vsUser = ref(null)
+// 팀·여럿으로만 하는 규칙(배드민턴 복식 등)은 정해진 한 사람과 1:1로 열 수 없다
+const vsTeamOnly = computed(() => {
+  const parties = (rule.value?.category?.parties || []).map((p) => p.key)
+  const only = (k) => parties.includes(k) && !parties.includes('SOLO') && !parties.includes('DUO')
+  return only('TEAM') || only('GROUP')
+})
+const vsIsFriend = computed(() => !!vsUser.value && friends.value.some((f) => f.id === vsUser.value.id))
+function clearVs() {
+  vsUser.value = null
+  const { vs, ...rest } = route.query
+  router.replace({ path: route.path, query: rest })
+}
 const creating = ref(false)
 const created = ref(false)
 const createdLinkOnly = ref(false)
@@ -450,5 +486,10 @@ onMounted(() => {
     .then(({ data }) => (dong.value = data.neighborhoods.find((n) => n.active) ?? null))
     .catch(() => (dong.value = undefined))
   loadFriends()
+  if (vsId) {
+    api.get(`/api/user-profile/${vsId}`)
+      .then(({ data }) => { if (data && !data.isMe && !data.isBot) vsUser.value = { ...data, id: data.id ?? vsId } })
+      .catch(() => {})
+  }
 })
 </script>

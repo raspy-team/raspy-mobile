@@ -78,7 +78,7 @@
       </UiCard>
 
       <UiCard v-else-if="!games.length">
-        <UiEmptyState mascot="match" title="아직 모집 중인 경기가 없어요" description="위의 +로 첫 경기를 열 수 있어요">
+        <UiEmptyState mascot="match" title="아직 모집 중인 경기가 없어요" description="위의 '경기 만들기'로 첫 경기를 열 수 있어요">
           <!-- 버튼은 모두 뺐다: 경기 만들기는 맨 위 버튼, 범위는 동네 줄, 앱 게임은 맨 위와 겹쳤다 (11/13 고병연) -->
         </UiEmptyState>
       </UiCard>

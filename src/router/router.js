@@ -132,9 +132,11 @@ const routes = [
   // 가입 없이 한 판 (로그인 전, 허용된 게임만: utils/guestGames)
   // 상대 구하기 등록 (H2, 가입 전). /try/:key보다 먼저
   { path: '/try/partner', component: () => import('../views/play/PartnerTryView.vue') },
+  // 기록 대회 '몇 초에 멈추기' (12/21): 릴스·광고 링크의 도착지. 관리는 /admin/cup
+  { path: '/cup', component: () => import('../views/cup/CupView.vue'), meta: { keepOnQuery: true } },
   { path: '/try/:key', component: () => import('../views/play/GuestPlayView.vue') },
-  // 말로 듣고 치는 주소 (11/14): "matchapp.me/improv", "/try"는 없는 페이지였다
-  ...['/try', '/improv'].map((path) => ({ path, redirect: (to) => ({ path: '/try/improv', query: { utm_source: 'direct', utm_medium: 'alias', ...to.query } }) })),
+  // 말로 듣고 치는 주소 (11/14): "matchapp.me/improv", "/try"는 없는 페이지였다. /try는 지금 미는 것(기록 대회)으로 (12/21)
+  ...[['/try', '/cup'], ['/improv', '/try/improv']].map(([path, dest]) => ({ path, redirect: (to) => ({ path: dest, query: { utm_source: 'direct', utm_medium: 'alias', ...to.query } }) })),
   { path: '/play/:key', component: () => import('../views/play/AppGameView.vue') },
   // 광장 (11/5): 앱 게임을 2D 로비로. 처음 들어오면 기본 꾸미기부터
   { path: '/plaza', component: () => import('../views/plaza/PlazaView.vue') },
@@ -160,6 +162,7 @@ const routes = [
   // Admin routes
   { path: '/admin', component: AdminDashboard},
   { path: '/admin/rule-edit-requests', component: AdminRuleEditRequests},
+  { path: '/admin/cup', component: () => import('../views/admin/AdminCupView.vue') },
   { path: '/admin/organizations', component: () => import('../views/admin/AdminOrganizationsView.vue') },
 
 

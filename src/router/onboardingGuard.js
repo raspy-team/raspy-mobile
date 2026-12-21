@@ -5,8 +5,9 @@ import { rememberReturnTo } from '../utils/authRedirect'
 import { GUEST_GAMES } from '../utils/guestGames'
 import { tokenAlive } from '../utils/tokenAlive'
 
+// /cup: 기록 대회는 가입 전에도 연습하고 순위를 본다 (12/21)
 // /live/·/watch/·/vote/: 중계·관전·투표 링크는 로그인 전에도 (경로 5 리뷰 S1, 경로 2 리뷰 N3)
-const OPEN = ['/init', '/group/login', '/password-reset', '/oauth/callback', '/welcome', '/dev', '/club/join', '/s/', '/try/', '/live/', '/watch/', '/vote/']
+const OPEN = ['/init', '/group/login', '/password-reset', '/oauth/callback', '/welcome', '/dev', '/club/join', '/s/', '/try/', '/live/', '/watch/', '/vote/', '/cup']
 // 확인한 표시는 그 로그인(토큰)에만 붙인다. 로그아웃이 페이지를 새로 열지 않아, 같은 탭에서 첫 설정을 안 끝낸 아이디로 로그인하면
 // /welcome을 건너뛰었고, 로그아웃한 사람도 열린 주소처럼 지나갔다 (경로 1 리뷰 N12)
 // 확인한 토큰은 기기에도 남긴다: 첫 설정은 한 번 끝나면 되돌아가지 않는데, 앱을 열 때마다 첫 화면이 서버 답(최대 6초)을 기다렸다 (11/11 쌓이는 피로 전수표)

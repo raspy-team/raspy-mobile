@@ -30,6 +30,10 @@
       "description": "인기 게임 연결: 내 게임 계정·티어, 경기 상대 아이디, 결과 스크린샷"
     },
     {
+      "name": "기록 대회",
+      "description": "정해진 초에 멈추기. 가장 가까운 기록으로 순위를 겨룬다"
+    },
+    {
       "name": "Admin User Management",
       "description": "관리자 전용 유저 관리 API"
     },
@@ -470,6 +474,48 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/Unit"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/cups/{id}": {
+      "put": {
+        "tags": [
+          "기록 대회"
+        ],
+        "summary": "대회 고치기 (관리자)",
+        "operationId": "update_2",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminEvent"
                 }
               }
             }
@@ -4399,6 +4445,147 @@
         }
       }
     },
+    "/api/cup/{id}/tries": {
+      "post": {
+        "tags": [
+          "기록 대회"
+        ],
+        "summary": "도전 하나 받기",
+        "description": "초시계를 누르기 전까지는 횟수를 쓰지 않는다",
+        "operationId": "reserve",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cup/{id}/join": {
+      "post": {
+        "tags": [
+          "기록 대회"
+        ],
+        "summary": "참가 신청",
+        "operationId": "join",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unit"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cup/tries/{tryId}/submit": {
+      "post": {
+        "tags": [
+          "기록 대회"
+        ],
+        "summary": "멈춘 기록 내기",
+        "description": "여러 번 보내도 처음 받은 기록 하나",
+        "operationId": "submit_1",
+        "parameters": [
+          {
+            "name": "tryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CupSubmitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cup/tries/{tryId}/go": {
+      "post": {
+        "tags": [
+          "기록 대회"
+        ],
+        "summary": "초시계를 눌렀다",
+        "description": "이때 한 번을 쓴다",
+        "operationId": "go",
+        "parameters": [
+          {
+            "name": "tryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unit"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/comments/{commentId}/like": {
       "post": {
         "tags": [
@@ -4802,7 +4989,7 @@
         ],
         "summary": "동호회 들어가기",
         "description": "초대 코드(code)면 바로. 동네 목록의 동호회(clubId)는 가입 방식대로 바로 또는 가입 신청(answer: 가입 질문의 답). 이미 들었으면 그대로",
-        "operationId": "join",
+        "operationId": "join_1",
         "requestBody": {
           "content": {
             "application/json": {
@@ -5930,7 +6117,7 @@
         ],
         "summary": "답 내기",
         "description": "점수를 매기고, 상대도 냈으면 승패를 정해 레이팅에 반영한다.",
-        "operationId": "submit_1",
+        "operationId": "submit_2",
         "parameters": [
           {
             "name": "playId",
@@ -6708,6 +6895,99 @@
         }
       }
     },
+    "/api/admin/cups": {
+      "get": {
+        "tags": [
+          "기록 대회"
+        ],
+        "summary": "대회 목록 (관리자)",
+        "operationId": "adminList",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminEvent"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "기록 대회"
+        ],
+        "summary": "대회 만들기 (관리자)",
+        "operationId": "create_2",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminEvent"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/cups/entries/{entryId}/exclude": {
+      "post": {
+        "tags": [
+          "기록 대회"
+        ],
+        "summary": "순위에서 빼기·되돌리기 (관리자)",
+        "operationId": "exclude",
+        "parameters": [
+          {
+            "name": "entryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "excluded",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unit"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/access/daily-first": {
       "post": {
         "tags": [
@@ -6855,7 +7135,7 @@
         ],
         "summary": "내 정보 공개 바꾸기",
         "description": "보낸 항목만 바꾼다. '나만'인 항목은 남에게 가는 응답(프로필·기록·순위·소식·공유 그림)에서 서버가 뺀다",
-        "operationId": "update_2",
+        "operationId": "update_3",
         "requestBody": {
           "content": {
             "application/json": {
@@ -10009,6 +10289,70 @@
         }
       }
     },
+    "/api/cup": {
+      "get": {
+        "tags": [
+          "기록 대회"
+        ],
+        "summary": "지금 대회",
+        "description": "로그인 없이도. 열린 대회·곧 열릴 대회·끝난 지 2주 안의 대회 순서로 하나. 없으면 event가 null",
+        "operationId": "current",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CupResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cup/{id}/practice-rank": {
+      "get": {
+        "tags": [
+          "기록 대회"
+        ],
+        "summary": "연습 기록이면 몇 위쯤",
+        "description": "로그인 없이",
+        "operationId": "practiceRank",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "errorMs",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeRank"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/clubs/search": {
       "get": {
         "tags": [
@@ -11353,6 +11697,42 @@
         }
       }
     },
+    "/api/admin/cups/{id}/entries": {
+      "get": {
+        "tags": [
+          "기록 대회"
+        ],
+        "summary": "참가자와 도전 기록 (관리자)",
+        "description": "상금을 주기 전에 살펴본다",
+        "operationId": "adminEntries",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminEntry"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/chat/{roomId}": {
       "get": {
         "tags": [
@@ -12331,6 +12711,101 @@
               "COMPANY",
               "OTHER"
             ]
+          }
+        }
+      },
+      "EventRequest": {
+        "required": [
+          "dailyTries",
+          "endsAt",
+          "published",
+          "startsAt",
+          "targetMs",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "targetMs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "prize": {
+            "type": "string"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dailyTries": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "published": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AdminEvent": {
+        "required": [
+          "dailyTries",
+          "endsAt",
+          "entrants",
+          "id",
+          "published",
+          "startsAt",
+          "state",
+          "targetMs",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "title": {
+            "type": "string"
+          },
+          "targetMs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "prize": {
+            "type": "string"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dailyTries": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "published": {
+            "type": "boolean"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "SOON",
+              "OPEN",
+              "ENDED"
+            ]
+          },
+          "entrants": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -15514,6 +15989,75 @@
           "userId": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "TryResponse": {
+        "required": [
+          "targetMs",
+          "triesLeft",
+          "tryId"
+        ],
+        "type": "object",
+        "properties": {
+          "tryId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "targetMs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "triesLeft": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "CupSubmitRequest": {
+        "required": [
+          "measuredMs"
+        ],
+        "type": "object",
+        "properties": {
+          "measuredMs": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ResultResponse": {
+        "required": [
+          "best",
+          "bestErrorMs",
+          "errorMs",
+          "measuredMs",
+          "triesLeft"
+        ],
+        "type": "object",
+        "properties": {
+          "errorMs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "measuredMs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "rank": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "best": {
+            "type": "boolean"
+          },
+          "bestErrorMs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "triesLeft": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -22074,6 +22618,163 @@
           }
         }
       },
+      "CupResponse": {
+        "required": [
+          "entrants",
+          "serverNow",
+          "top"
+        ],
+        "type": "object",
+        "properties": {
+          "event": {
+            "$ref": "#/components/schemas/EventResponse"
+          },
+          "serverNow": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "entrants": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "top": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RankResponse"
+            }
+          },
+          "me": {
+            "$ref": "#/components/schemas/MeResponse"
+          }
+        }
+      },
+      "EventResponse": {
+        "required": [
+          "dailyTries",
+          "endsAt",
+          "id",
+          "startsAt",
+          "state",
+          "targetMs",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "title": {
+            "type": "string"
+          },
+          "targetMs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "prize": {
+            "type": "string"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dailyTries": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "SOON",
+              "OPEN",
+              "ENDED"
+            ]
+          }
+        }
+      },
+      "MeResponse": {
+        "required": [
+          "excluded",
+          "triesLeft"
+        ],
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "errorMs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "measuredMs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "triesLeft": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "excluded": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RankResponse": {
+        "required": [
+          "errorMs",
+          "me",
+          "measuredMs",
+          "nickname",
+          "rank"
+        ],
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "userId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nickname": {
+            "type": "string"
+          },
+          "errorMs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "measuredMs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "me": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PracticeRank": {
+        "required": [
+          "entrants",
+          "rank"
+        ],
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "entrants": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "ChatMessage": {
         "required": [
           "messageType",
@@ -23118,6 +23819,83 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "AdminEntry": {
+        "required": [
+          "entryId",
+          "excluded",
+          "joinedAt",
+          "nickname",
+          "odd",
+          "tries",
+          "userId",
+          "username"
+        ],
+        "type": "object",
+        "properties": {
+          "entryId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "userId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nickname": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "rank": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "errorMs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "excluded": {
+            "type": "boolean"
+          },
+          "joinedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "odd": {
+            "type": "boolean"
+          },
+          "tries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminTry"
+            }
+          }
+        }
+      },
+      "AdminTry": {
+        "required": [
+          "at"
+        ],
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "measuredMs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "errorMs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "serverMs": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },

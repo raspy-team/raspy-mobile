@@ -23,8 +23,8 @@
          막 가입한 사람의 홈과 다른 앱 같았다. 하던 판·잡힌 경기·결과는 '내 경기' 탭에 있고(탭의 숫자가 할 일을 알린다), 홈은 새 판을 찾는 곳이다 -->
     <!-- 받은 '한 판 붙자'는 홈에서 바로 받는다 (11/14 피터로 걷기: 종의 점 하나뿐이라 받은 줄 몰랐다) -->
     <OneGameRequests class="mb-6" />
-    <!-- 지금 사람이 있나: 실제 수가 넉넉할 때만 한 줄 (11/14 '빈 식당') -->
-    <ImprovPulse variant="home" />
+    <!-- 열렸거나 곧 열릴 기록 대회 (12/21: 임기응변 등급 한 줄 자리를 대신한다) -->
+    <CupHomeCard />
 
     <!-- 지금 할 것 하나는 주 버튼으로 (11/14 전수 평가: 홈에 흰 버튼이 하나도 없어 눈이 갈 곳이 없었다) -->
     <!-- 경기 만들기를 맨 위 주 버튼으로 (11/28 고병연: 동네 경기 머리의 +가 너무 작았다). 앱 게임 한 판은 반으로 줄여 옆에 -->
@@ -150,7 +150,7 @@ import OneGameRequests from '../../components/game/OneGameRequests.vue'
 import { inviteFriend } from '@/utils/inviteFriend'
 import UserSearchModal from '../../components/profile/UserSearchModal.vue'
 const findPeople = ref(false)
-import ImprovPulse from '../../components/appgame/ImprovPulse.vue'
+import CupHomeCard from '../../components/cup/CupHomeCard.vue'
 import { collapseWaitingDuels } from '@/utils/appGame'
 import { GET } from '@/api/client'
 import Comment from '../GameCommentView.vue'

@@ -252,6 +252,7 @@
       <!-- 사람 · 도구 -->
       <UiSection title="도구">
         <UiList>
+          <UiListItem icon="stopwatch" title="기록 대회" subtitle="만들기 · 참가자 · 도전 기록" to="/admin/cup" chevron />
           <UiListItem icon="fas fa-users" title="사용자 찾기" :subtitle="users.length ? userCount : ''" chevron @click="openUsers" />
           <UiListItem icon="fas fa-user-plus" title="그룹 계정 만들기" to="/group/register" chevron />
         </UiList>

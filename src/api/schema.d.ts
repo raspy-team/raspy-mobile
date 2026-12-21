@@ -150,6 +150,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/cups/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** 대회 고치기 (관리자) */
+        put: operations["update_2"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/login/oauth2/apple/web/callback": {
         parameters: {
             query?: never;
@@ -2082,6 +2099,83 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/cup/{id}/tries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 도전 하나 받기
+         * @description 초시계를 누르기 전까지는 횟수를 쓰지 않는다
+         */
+        post: operations["reserve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cup/{id}/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 참가 신청 */
+        post: operations["join"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cup/tries/{tryId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 멈춘 기록 내기
+         * @description 여러 번 보내도 처음 받은 기록 하나
+         */
+        post: operations["submit_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cup/tries/{tryId}/go": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 초시계를 눌렀다
+         * @description 이때 한 번을 쓴다
+         */
+        post: operations["go"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/comments/{commentId}/like": {
         parameters: {
             query?: never;
@@ -2289,7 +2383,7 @@ export interface paths {
          * 동호회 들어가기
          * @description 초대 코드(code)면 바로. 동네 목록의 동호회(clubId)는 가입 방식대로 바로 또는 가입 신청(answer: 가입 질문의 답). 이미 들었으면 그대로
          */
-        post: operations["join"];
+        post: operations["join_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2878,7 +2972,7 @@ export interface paths {
          * 답 내기
          * @description 점수를 매기고, 상대도 냈으면 승패를 정해 레이팅에 반영한다.
          */
-        post: operations["submit_1"];
+        post: operations["submit_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3273,6 +3367,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/cups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 대회 목록 (관리자) */
+        get: operations["adminList"];
+        put?: never;
+        /** 대회 만들기 (관리자) */
+        post: operations["create_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/cups/entries/{entryId}/exclude": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 순위에서 빼기·되돌리기 (관리자) */
+        post: operations["exclude"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/access/daily-first": {
         parameters: {
             query?: never;
@@ -3350,7 +3479,7 @@ export interface paths {
          * 내 정보 공개 바꾸기
          * @description 보낸 항목만 바꾼다. '나만'인 항목은 남에게 가는 응답(프로필·기록·순위·소식·공유 그림)에서 서버가 뺀다
          */
-        patch: operations["update_2"];
+        patch: operations["update_3"];
         trace?: never;
     };
     "/api/comments/{commentId}": {
@@ -5126,6 +5255,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/cup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 지금 대회
+         * @description 로그인 없이도. 열린 대회·곧 열릴 대회·끝난 지 2주 안의 대회 순서로 하나. 없으면 event가 null
+         */
+        get: operations["current"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cup/{id}/practice-rank": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 연습 기록이면 몇 위쯤
+         * @description 로그인 없이
+         */
+        get: operations["practiceRank"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/clubs/search": {
         parameters: {
             query?: never;
@@ -5938,6 +6107,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/cups/{id}/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 참가자와 도전 기록 (관리자)
+         * @description 상금을 주기 전에 살펴본다
+         */
+        get: operations["adminEntries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/chat/{roomId}": {
         parameters: {
             query?: never;
@@ -6306,6 +6495,38 @@ export interface components {
             name: string;
             /** @enum {string} */
             type?: "UNIVERSITY" | "HIGH_SCHOOL" | "COMPANY" | "OTHER";
+        };
+        EventRequest: {
+            title: string;
+            /** Format: int64 */
+            targetMs: number;
+            prize?: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: int32 */
+            dailyTries: number;
+            published: boolean;
+        };
+        AdminEvent: {
+            /** Format: int64 */
+            id: number;
+            title: string;
+            /** Format: int64 */
+            targetMs: number;
+            prize?: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: int32 */
+            dailyTries: number;
+            published: boolean;
+            /** @enum {string} */
+            state: "SOON" | "OPEN" | "ENDED";
+            /** Format: int64 */
+            entrants: number;
         };
         WatchFollowState: {
             watching: boolean;
@@ -7286,6 +7507,31 @@ export interface components {
             gameId: number;
             /** Format: int64 */
             userId: number;
+        };
+        TryResponse: {
+            /** Format: int64 */
+            tryId: number;
+            /** Format: int64 */
+            targetMs: number;
+            /** Format: int32 */
+            triesLeft: number;
+        };
+        CupSubmitRequest: {
+            /** Format: int64 */
+            measuredMs: number;
+        };
+        ResultResponse: {
+            /** Format: int64 */
+            errorMs: number;
+            /** Format: int64 */
+            measuredMs: number;
+            /** Format: int32 */
+            rank?: number;
+            best: boolean;
+            /** Format: int64 */
+            bestErrorMs: number;
+            /** Format: int32 */
+            triesLeft: number;
         };
         CreateClubRequest: {
             name: string;
@@ -9268,6 +9514,60 @@ export interface components {
             kind: string;
             text: string;
         };
+        CupResponse: {
+            event?: components["schemas"]["EventResponse"];
+            /** Format: date-time */
+            serverNow: string;
+            /** Format: int64 */
+            entrants: number;
+            top: components["schemas"]["RankResponse"][];
+            me?: components["schemas"]["MeResponse"];
+        };
+        EventResponse: {
+            /** Format: int64 */
+            id: number;
+            title: string;
+            /** Format: int64 */
+            targetMs: number;
+            prize?: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: int32 */
+            dailyTries: number;
+            /** @enum {string} */
+            state: "SOON" | "OPEN" | "ENDED";
+        };
+        MeResponse: {
+            /** Format: int32 */
+            rank?: number;
+            /** Format: int64 */
+            errorMs?: number;
+            /** Format: int64 */
+            measuredMs?: number;
+            /** Format: int32 */
+            triesLeft: number;
+            excluded: boolean;
+        };
+        RankResponse: {
+            /** Format: int32 */
+            rank: number;
+            /** Format: int64 */
+            userId?: number;
+            nickname: string;
+            /** Format: int64 */
+            errorMs: number;
+            /** Format: int64 */
+            measuredMs: number;
+            me: boolean;
+        };
+        PracticeRank: {
+            /** Format: int32 */
+            rank: number;
+            /** Format: int64 */
+            entrants: number;
+        };
         ChatMessage: {
             /** Format: int64 */
             senderId: number;
@@ -9592,6 +9892,33 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        AdminEntry: {
+            /** Format: int64 */
+            entryId: number;
+            /** Format: int64 */
+            userId: number;
+            nickname: string;
+            username: string;
+            /** Format: int32 */
+            rank?: number;
+            /** Format: int64 */
+            errorMs?: number;
+            excluded: boolean;
+            /** Format: date-time */
+            joinedAt: string;
+            odd: boolean;
+            tries: components["schemas"]["AdminTry"][];
+        };
+        AdminTry: {
+            /** Format: date-time */
+            at: string;
+            /** Format: int64 */
+            measuredMs?: number;
+            /** Format: int64 */
+            errorMs?: number;
+            /** Format: int64 */
+            serverMs?: number;
+        };
         AdminChatLine: {
             /** Format: int64 */
             senderId?: number;
@@ -9886,6 +10213,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Unit"];
+                };
+            };
+        };
+    };
+    update_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminEvent"];
                 };
             };
         };
@@ -12475,6 +12828,98 @@ export interface operations {
             };
         };
     };
+    reserve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TryResponse"];
+                };
+            };
+        };
+    };
+    join: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Unit"];
+                };
+            };
+        };
+    };
+    submit_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tryId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CupSubmitRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultResponse"];
+                };
+            };
+        };
+    };
+    go: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tryId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Unit"];
+                };
+            };
+        };
+    };
     likeComment: {
         parameters: {
             query?: never;
@@ -12712,7 +13157,7 @@ export interface operations {
             };
         };
     };
-    join: {
+    join_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -13485,7 +13930,7 @@ export interface operations {
             };
         };
     };
-    submit_1: {
+    submit_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -13979,6 +14424,74 @@ export interface operations {
             };
         };
     };
+    adminList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminEvent"][];
+                };
+            };
+        };
+    };
+    create_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminEvent"];
+                };
+            };
+        };
+    };
+    exclude: {
+        parameters: {
+            query: {
+                excluded: boolean;
+            };
+            header?: never;
+            path: {
+                entryId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Unit"];
+                };
+            };
+        };
+    };
     recordDailyFirstAccess: {
         parameters: {
             query?: never;
@@ -14105,7 +14618,7 @@ export interface operations {
             };
         };
     };
-    update_2: {
+    update_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -16157,6 +16670,50 @@ export interface operations {
             };
         };
     };
+    current: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CupResponse"];
+                };
+            };
+        };
+    };
+    practiceRank: {
+        parameters: {
+            query: {
+                errorMs: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PracticeRank"];
+                };
+            };
+        };
+    };
     search_3: {
         parameters: {
             query: {
@@ -17092,6 +17649,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["NoShowAppeal"][];
+                };
+            };
+        };
+    };
+    adminEntries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminEntry"][];
                 };
             };
         };

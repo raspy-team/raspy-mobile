@@ -30,7 +30,7 @@
           <UiButton block size="lg" class="mt-4" @click="join">가입하고 알림 받기</UiButton>
         </UiCard>
         <!-- 등록하고 나면 가입 말고 할 것이 없었다: 기다리는 동안 가입 없이 할 수 있는 게임 하나 -->
-        <UiButton block variant="secondary" class="mt-3" to="/try/improv">기다리는 동안 임기응변 등급</UiButton>
+        <UiButton block variant="secondary" class="mt-3" to="/cup">기다리는 동안 몇 초에 멈추기</UiButton>
         <UiButton v-if="restored" block variant="ghost" class="mt-1" @click="registerAgain">다른 종목도 등록하기</UiButton>
       </template>
 

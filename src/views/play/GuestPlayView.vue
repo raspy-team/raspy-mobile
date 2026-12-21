@@ -9,7 +9,7 @@
       <UiEmptyState v-if="!meta" mascot="kok" title="가입하고 할 수 있는 게임이에요" description="가입하면 모든 게임을 할 수 있어요. 가입 없이 바로 해 볼 수 있는 게임도 있어요">
         <div class="flex flex-col items-center gap-2">
           <UiButton to="/init">가입하기</UiButton>
-          <UiButton to="/try/improv" variant="ghost">가입 없이 임기응변 등급</UiButton>
+          <UiButton to="/cup" variant="ghost">가입 없이 몇 초에 멈추기</UiButton>
         </div>
       </UiEmptyState>
 

@@ -161,6 +161,8 @@ api.interceptors.response.use(
     if (config?.skipAuthRedirect || BACKGROUND_CALLS.some((u) => requestUrl?.includes(u))) return Promise.reject(error)
     // 가입 없이 쓰는 화면(가입 전 한 판·상대 구하기)은 로그인이 필요 없다: 끝난 토큰만 지우고 그 화면에 둔다
     if (currentPath.startsWith('/try/')) return Promise.reject(error)
+    // 기록 대회도 가입 없이 본다: 대회를 불러오는 요청이 막혀도 연습은 된다 (12/21: 서버 배포 중에 손님이 시작 화면으로 튕겼다). 신청·도전(POST)은 로그인하러 간다
+    if (currentPath === '/cup' && config?.method === 'get') return Promise.reject(error)
     rememberReturnTo(routerInstance?.currentRoute.value.fullPath || window.location.pathname + window.location.search)
     if (routerInstance) {
       routerInstance.push('/init')

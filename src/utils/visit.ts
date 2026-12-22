@@ -175,10 +175,14 @@ async function claimNow(): Promise<number> {
 // 방금 등급도 친구의 초대도 사라졌다. 15분짜리 표(?h=)에 이 기기의 번호를 실어 넘기고, 새 브라우저가 그 번호를 이어 쓴다.
 // 그러면 가입할 때 방금 판이 내 기록으로 옮겨진다 (서버 ShareKey.handoff)
 
-/** 넘길 표를 받는다 (가입 전에 한 판 한 기기만). 못 받으면 빈 글 */
+// 기록 대회(/cup)에서 가입하러 온 사람도 넘긴다 (12/22): 연습은 가입 전 한 판이 아니라 표를 받지 못해,
+// 인스타 광고로 와서 사파리로 넘어가 가입하면 새 기기(direct)로 세져 광고 채널에서 빠졌다. 대회 화면은 가입하러 /init?from=cup으로 보낸다
+const fromCup = () => new URL(window.location.href).searchParams.get('from') === 'cup'
+
+/** 넘길 표를 받는다 (가입 전에 한 판 한 기기, 대회에서 가입하러 온 기기만). 못 받으면 빈 글 */
 export async function handoffCode(): Promise<string> {
   try {
-    if (!localStorage.getItem(GUEST_KEY)) return ''
+    if (!localStorage.getItem(GUEST_KEY) && !fromCup()) return ''
     const id = visitorId()
     if (!id) return ''
     return (await api.post('/api/guest/plays/handoff', { visitorId: id })).data?.code ?? ''
@@ -200,6 +204,11 @@ export async function adoptHandoff(): Promise<void> {
     const id = (await api.post('/api/guest/plays/handoff/take', { code })).data?.visitorId
     if (!id) return
     localStorage.setItem(ID_KEY, id)
+    // 대회에서 넘어왔으면 옮길 판은 없다: 가입하면 대회로 돌아가 바로 신청된다 (CupView의 signUp과 같은 곳)
+    if (url.searchParams.get('from') === 'cup') {
+      if (!peekReturnTo()) rememberReturnTo('/cup?join=1')
+      return
+    }
     localStorage.setItem(GUEST_KEY, '1')
     // 가입하면 방금 판이 있는 게임 화면으로 (이 브라우저에는 가던 곳이 적혀 있지 않다)
     if (!peekReturnTo()) rememberReturnTo('/play/improv')

@@ -136,6 +136,26 @@
           </table>
         </UiCard>
         <p v-if="acq?.events?.length" class="t-micro mt-2">기기 수. 가입 전 한 판을 시작·끝낸 기기, 시작 화면과 한 판 끝 화면에서 로그인 버튼(카카오·구글·애플·아이디)을 누른 기기</p>
+        <!-- 기록 대회(/cup) 흐름: 광고 캠페인끼리 견주게 채널·캠페인마다. 퍼센트는 대회를 연 사람 중 -->
+        <UiCard v-if="acq?.cup?.length" class="!p-0 overflow-x-auto mt-3">
+          <table class="w-full text-sm tabular-nums">
+            <thead>
+              <tr class="t-micro text-left">
+                <th class="font-normal py-2.5 pl-4 pr-2">대회 · 채널 · 캠페인</th>
+                <th v-for="c in CUP_COLS" :key="c.key" class="font-normal py-2.5 px-2 text-right last:pr-4">{{ c.label }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in [...acq.cup, acq.cupTotal]" :key="`${row.channel}|${row.campaign}`" class="border-t border-line" :class="row === acq.cupTotal ? 'font-semibold' : ''">
+                <td class="py-2.5 pl-4 pr-2 max-w-[9rem] truncate">{{ row.channel }}<span v-if="row.campaign" class="t-micro ml-1">{{ row.campaign }}</span></td>
+                <td v-for="c in CUP_COLS" :key="c.key" class="py-2.5 px-2 text-right last:pr-4 whitespace-nowrap">
+                  {{ row[c.key] }}<span v-if="c.key !== 'opened' && row.opened && row[c.key] <= row.opened" class="t-micro ml-1">{{ pct(row[c.key], row.opened) }}</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </UiCard>
+        <p v-if="acq?.cup?.length" class="t-micro mt-2">사람 수(가입 전이면 기기). 대회를 열고 → 연습 → 대회 화면에서 가입 → 신청 → 정식 도전 기록 → 친구에게 보낸 사람. 처음 온 채널·캠페인으로 묶고, 전부터 있던 사람도 세요</p>
         <!-- 상대 구하기 등록 (H2): 동네·종목별 등록 수, 그중 가입으로 이어진 수 -->
         <UiCard v-if="partner?.rows?.length" class="!p-0 overflow-x-auto mt-3">
           <table class="w-full text-sm tabular-nums">
@@ -328,6 +348,8 @@ const ACQ_COLS = [
   { key: 'played', label: '경기' },
   // 본업 전환: 처음 온 날부터 7일 안에 진짜 사람과 끝낸 판 (봇·AI 빼고, 11/10)
   { key: 'versusPeople', label: '사람과 한 판' },
+  // 기록 대회를 해 본 사람 (연습이든 정식 도전이든). 대회만 하러 온 채널이 0으로 보이지 않게 '경기'와 따로 (12/22)
+  { key: 'cupPlayed', label: '대회' },
   { key: 'returned', label: '재방문' },
   { key: 'homescreen', label: '홈 화면' },
   // 공유: 보낸 사람, 공유 링크로 온 사람 (보낸 사람의 채널로 센다)
@@ -347,6 +369,16 @@ const EVENT_COLS = [
   { key: 'tap@partner', label: '등록 뒤 누름' },
   { key: 'tap@init', label: '첫 화면 누름' },
   { key: 'tap_kakao@init', label: '카카오' },
+]
+
+// 기록 대회 흐름 표의 열 (서버 AcquisitionService.CupRow)
+const CUP_COLS = [
+  { key: 'opened', label: '열기' },
+  { key: 'practiced', label: '연습' },
+  { key: 'signedUp', label: '가입' },
+  { key: 'joined', label: '신청' },
+  { key: 'tried', label: '도전' },
+  { key: 'shared', label: '보냄' },
 ]
 
 // 상대 구하기 등록 (H2): 동네·종목별

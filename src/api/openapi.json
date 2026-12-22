@@ -4451,7 +4451,7 @@
           "기록 대회"
         ],
         "summary": "도전 하나 받기",
-        "description": "초시계를 누르기 전까지는 횟수를 쓰지 않는다",
+        "description": "시작을 누르기 전까지는 횟수를 쓰지 않는다. 열려 있던 도전(다른 기기)은 닫힌다",
         "operationId": "reserve",
         "parameters": [
           {
@@ -4558,8 +4558,8 @@
         "tags": [
           "기록 대회"
         ],
-        "summary": "초시계를 눌렀다",
-        "description": "이때 한 번을 쓴다",
+        "summary": "시작을 눌렀다",
+        "description": "이때 한 번을 쓰고, 이번 목표 초와 초시계가 돌기까지의 시간(leadMs)을 받는다. 다른 기기에서 새로 시작해 닫힌 도전이면 400과 그 말",
         "operationId": "go",
         "parameters": [
           {
@@ -4578,7 +4578,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/Unit"
+                  "$ref": "#/components/schemas/GoResponse"
                 }
               }
             }
@@ -12720,7 +12720,8 @@
           "endsAt",
           "published",
           "startsAt",
-          "targetMs",
+          "targetMaxMs",
+          "targetMinMs",
           "title"
         ],
         "type": "object",
@@ -12728,7 +12729,11 @@
           "title": {
             "type": "string"
           },
-          "targetMs": {
+          "targetMinMs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "targetMaxMs": {
             "type": "integer",
             "format": "int64"
           },
@@ -12761,7 +12766,8 @@
           "published",
           "startsAt",
           "state",
-          "targetMs",
+          "targetMaxMs",
+          "targetMinMs",
           "title"
         ],
         "type": "object",
@@ -12773,7 +12779,11 @@
           "title": {
             "type": "string"
           },
-          "targetMs": {
+          "targetMinMs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "targetMaxMs": {
             "type": "integer",
             "format": "int64"
           },
@@ -15994,17 +16004,12 @@
       },
       "TryResponse": {
         "required": [
-          "targetMs",
           "triesLeft",
           "tryId"
         ],
         "type": "object",
         "properties": {
           "tryId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "targetMs": {
             "type": "integer",
             "format": "int64"
           },
@@ -16032,6 +16037,7 @@
           "bestErrorMs",
           "errorMs",
           "measuredMs",
+          "targetMs",
           "triesLeft"
         ],
         "type": "object",
@@ -16044,6 +16050,10 @@
             "type": "integer",
             "format": "int64"
           },
+          "targetMs": {
+            "type": "integer",
+            "format": "int64"
+          },
           "rank": {
             "type": "integer",
             "format": "int32"
@@ -16052,6 +16062,28 @@
             "type": "boolean"
           },
           "bestErrorMs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "triesLeft": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "GoResponse": {
+        "required": [
+          "leadMs",
+          "targetMs",
+          "triesLeft"
+        ],
+        "type": "object",
+        "properties": {
+          "targetMs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "leadMs": {
             "type": "integer",
             "format": "int64"
           },
@@ -22655,7 +22687,8 @@
           "id",
           "startsAt",
           "state",
-          "targetMs",
+          "targetMaxMs",
+          "targetMinMs",
           "title"
         ],
         "type": "object",
@@ -22667,7 +22700,11 @@
           "title": {
             "type": "string"
           },
-          "targetMs": {
+          "targetMinMs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "targetMaxMs": {
             "type": "integer",
             "format": "int64"
           },
@@ -22715,6 +22752,10 @@
             "type": "integer",
             "format": "int64"
           },
+          "targetMs": {
+            "type": "integer",
+            "format": "int64"
+          },
           "triesLeft": {
             "type": "integer",
             "format": "int32"
@@ -22750,6 +22791,10 @@
             "format": "int64"
           },
           "measuredMs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "targetMs": {
             "type": "integer",
             "format": "int64"
           },
@@ -23857,6 +23902,10 @@
             "type": "integer",
             "format": "int64"
           },
+          "targetMs": {
+            "type": "integer",
+            "format": "int64"
+          },
           "excluded": {
             "type": "boolean"
           },
@@ -23877,13 +23926,18 @@
       },
       "AdminTry": {
         "required": [
-          "at"
+          "at",
+          "closed"
         ],
         "type": "object",
         "properties": {
           "at": {
             "type": "string",
             "format": "date-time"
+          },
+          "targetMs": {
+            "type": "integer",
+            "format": "int64"
           },
           "measuredMs": {
             "type": "integer",
@@ -23896,6 +23950,9 @@
           "serverMs": {
             "type": "integer",
             "format": "int64"
+          },
+          "closed": {
+            "type": "boolean"
           }
         }
       },

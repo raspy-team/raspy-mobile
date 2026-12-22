@@ -28,11 +28,12 @@
 
           <!-- 결과 -->
           <div v-if="result" class="text-center">
-            <p class="t-caption">{{ secText(targetMs) }}초에 멈추기</p>
+            <p class="t-caption">목표 {{ secText(result.targetMs) }}초</p>
             <p class="mt-1 text-[56px] leading-none font-semibold tracking-tight tabular-nums text-fg feel-rise">{{ secText(result.measuredMs, 3) }}<span class="t-title ml-1">초</span></p>
             <p class="t-heading mt-3 feel-rise feel-rise-2"><span :class="result.errorMs <= 50 ? 'hl hl-draw' : ''">{{ verdict(result.errorMs) }}</span></p>
-            <p class="t-body mt-1 feel-rise feel-rise-2">{{ result.errorMs === 0 ? '0.001초도 틀리지 않았어요' : `${diffText(result.errorMs)} ${result.measuredMs > targetMs ? '늦었어요' : '빨랐어요'}` }}</p>
-            <p v-if="result.failed" class="t-caption text-danger mt-3 break-keep">{{ result.failed }}</p>
+            <p class="t-body mt-1 feel-rise feel-rise-2">{{ result.errorMs === 0 ? '0.001초도 틀리지 않았어요' : `${diffText(result.errorMs)} ${result.measuredMs > result.targetMs ? '늦었어요' : '빨랐어요'}` }}</p>
+            <!-- 다른 기기에서 새로 시작한 것은 잘못이 아니다: 빨갛게 말하지 않는다 -->
+            <p v-if="result.failed" class="t-caption mt-3 break-keep" :class="result.failed === SUPERSEDED ? '' : 'text-danger'">{{ result.failed }}</p>
             <p v-else-if="result.official" class="t-body mt-3 break-keep">{{ result.best ? '내 최고 기록이에요' : `내 최고 기록은 ${diffText(result.bestErrorMs!)} 차이` }}<template v-if="result.rank"> · 지금 <b class="text-fg">{{ result.rank }}위</b></template></p>
             <p v-else-if="result.rank" class="t-body mt-3">대회 기록이었다면 <b class="text-fg">{{ result.rank }}위</b></p>
 
@@ -52,12 +53,14 @@
                 <UiButton v-else-if="canJoin" block size="lg" :loading="joining" @click="join">대회 신청하기</UiButton>
                 <UiButton block :variant="canTry || canJoin ? 'secondary' : 'primary'" @click="practice">연습 한 번 더</UiButton>
               </template>
+              <!-- 결과 그림은 결과가 나오자마자 미리 찍어 둔다 (누른 순간 바로 넘겨야 사파리가 공유를 막지 않는다). 못 찍었으면 버튼을 거둔다 -->
+              <UiButton v-if="!result.failed && !storyFailed" block variant="secondary" icon="instagram" :disabled="!storyFile" @click="onStory">스토리에 올리기</UiButton>
               <UiButton v-if="!result.failed" block variant="ghost" icon="share" @click="share">친구에게 보내기</UiButton>
             </div>
           </div>
 
           <template v-else>
-            <CupStopwatch :key="round" :target-ms="targetMs" @go="onGo" @stop="onStop" />
+            <CupStopwatch :key="round" ref="stopwatch" @start="onStart" @go="onGo" @stop="onStop" />
             <!-- 로그인한 사람: 연습과 도전을 오간다 -->
             <div v-if="signedIn && event && !official && !running" class="mt-6 space-y-2">
               <UiButton v-if="canTry" block size="lg" :loading="reserving" @click="challenge">대회 도전하기 · 오늘 {{ triesLeft }}번</UiButton>
@@ -68,7 +71,8 @@
             </div>
             <UiButton v-else-if="!signedIn && event && !running" block variant="ghost" class="mt-4" @click="signUp">이미 계정이 있어요</UiButton>
           </template>
-          <p v-if="error" class="t-caption text-danger mt-3 text-center">{{ error }}</p>
+          <!-- 다른 기기에서 새로 시작해 끝난 도전은 잘못이 아니다: 빨갛게 말하지 않는다 -->
+          <p v-if="error" class="t-caption mt-3 text-center break-keep" :class="error === SUPERSEDED ? '' : 'text-danger'">{{ error }}</p>
         </UiCard>
 
         <!-- 순위 -->
@@ -78,7 +82,7 @@
             <li v-for="r in cup!.top" :key="r.rank" class="flex items-center gap-3 px-4 py-3" :class="r.me ? 'bg-surface-2' : ''">
               <span class="w-7 t-label tabular-nums" :class="r.rank <= 3 ? 'text-fg' : 'text-fg-muted'">{{ r.rank }}</span>
               <component :is="r.userId ? RouterLink : 'span'" :to="r.userId ? `/profile/${r.userId}` : undefined" class="flex-1 min-w-0 t-body text-fg truncate">{{ r.nickname }}<span v-if="r.me" class="t-caption ml-1">나</span></component>
-              <span class="text-right shrink-0 tabular-nums"><span class="block t-label text-fg">{{ diffText(r.errorMs) }} 차이</span><span class="block t-micro">{{ secText(r.measuredMs, 3) }}초</span></span>
+              <span class="text-right shrink-0 tabular-nums"><span class="block t-label text-fg">{{ diffText(r.errorMs) }} 차이</span><span class="block t-micro">{{ r.targetMs ? `목표 ${secText(r.targetMs)} · ` : '' }}{{ secText(r.measuredMs, 3) }}초</span></span>
             </li>
           </ol>
           <p v-if="me?.rank && !cup!.top.some((r) => r.me)" class="t-body mt-3">나는 <b class="text-fg">{{ me.rank }}위</b> · {{ diffText(me.errorMs!) }} 차이</p>
@@ -88,7 +92,7 @@
         <UiSection v-if="event" title="대회 규칙" class="mt-8">
           <ul class="t-caption space-y-2 list-disc pl-4 break-keep">
             <li>기간: {{ whenText(event.startsAt) }} ~ {{ whenText(event.endsAt) }}</li>
-            <li>{{ secText(targetMs) }}초에 가장 가깝게 멈춘 기록 하나로 순위를 정해요. 같은 기록이면 먼저 낸 사람이 위예요</li>
+            <li>'시작'을 누르면 {{ rangeText(event.targetMinMs, event.targetMaxMs) }} 사이에서 이번 목표가 정해져요. 목표에 가장 가깝게 멈춘 기록 하나로 순위를 정해요. 같은 기록이면 먼저 낸 사람이 위예요</li>
             <li>가입한 사람이 하루 {{ event.dailyTries }}번 도전할 수 있어요. '시작'을 누르면 한 번을 써요</li>
             <li>참가비는 없어요. 순위표에는 별명과 기록이 보여요</li>
             <li>자동으로 누르는 프로그램을 쓰거나 기록을 꾸며 보내면 순위에서 빼요</li>
@@ -98,6 +102,8 @@
         </UiSection>
       </template>
     </main>
+    <StoryLinkGuide v-model="guideOpen" line="친구가 그 링크로 들어오면 같은 대회에 도전해요" @go="guideGo" />
+    <SaveImageSheet :src="saveView" @close="saveView = null" />
   </div>
 </template>
 
@@ -109,20 +115,23 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { GET, POST } from '@/api/client'
 import type { components } from '@/api/schema'
 import CupStopwatch from '../../components/cup/CupStopwatch.vue'
+import SaveImageSheet from '../../components/share/SaveImageSheet.vue'
+import StoryLinkGuide, { storyGuideNeeded, storyGuideSeen } from '../../components/share/StoryLinkGuide.vue'
 import { UiButton, UiCard, UiListSkeleton, UiSection, UiTopBar } from '../../components/ui'
 import { useToast } from '../../composables/useToast'
-import { diffText, secText, verdict, whenText } from '@/utils/cup'
-import { isCapacitorApp } from '@/utils/nativeBridge'
+import { diffText, PRACTICE_RANGE, practiceLead, randomTarget, rangeText, secText, SUPERSEDED, verdict, whenText } from '@/utils/cup'
+import { hasNativeInstagram, isCapacitorApp } from '@/utils/nativeBridge'
+import { copyText } from '@/utils/clipboard'
+import { withShareRef } from '@/utils/shareRef'
 import { rememberReturnTo } from '@/utils/authRedirect'
 import { sendLink } from '@/utils/share'
 import { tokenAlive } from '@/utils/tokenAlive'
 import { queryForTrack, track } from '@/utils/trackLog'
 
 type Cup = components['schemas']['CupResponse']
-type Result = { measuredMs: number; errorMs: number; official: boolean; rank?: number | null; best?: boolean; bestErrorMs?: number; failed?: string; retry?: boolean }
+type Result = { targetMs: number; measuredMs: number; errorMs: number; official: boolean; rank?: number | null; best?: boolean; bestErrorMs?: number; failed?: string; retry?: boolean }
 
 const KEY = 'cup'
-const PRACTICE_MS = 7770
 // 이 화면에는 '위 종'이 없다 (utils/notice의 말을 그대로 쓰지 않는다)
 const NOTICE = isCapacitorApp ? '알려 드려요' : '매치 알림함에 남겨 둘게요'
 const CONTACT = 'yeonkoh@protonmail.com'
@@ -137,7 +146,9 @@ const loading = ref(true)
 const loadFailed = ref(false)
 const event = computed(() => cup.value?.event ?? null)
 const me = computed(() => cup.value?.me ?? null)
-const targetMs = computed(() => event.value?.targetMs ?? PRACTICE_MS)
+// 이번 도전의 목표 (시작을 눌러야 정해진다)
+const targetMs = ref(0)
+const stopwatch = ref<InstanceType<typeof CupStopwatch> | null>(null)
 const triesLeft = computed(() => me.value?.triesLeft ?? event.value?.dailyTries ?? 0)
 const canTry = computed(() => signedIn && event.value?.state === 'OPEN' && triesLeft.value > 0 && !me.value?.excluded)
 const canJoin = computed(() => signedIn && event.value?.state === 'SOON' && !me.value)
@@ -178,6 +189,8 @@ async function load() {
 
 function fresh() {
   result.value = null
+  storyFile.value = null
+  storyFailed.value = false
   error.value = ''
   running.value = false
   round.value++
@@ -225,27 +238,57 @@ function setMe(patch: Partial<NonNullable<Cup['me']>>) {
   if (cup.value) cup.value = { ...cup.value, me: { triesLeft: 0, excluded: false, ...cup.value.me, ...patch } }
 }
 
+/** '시작': 대회는 서버가 이번 목표와 카운트다운을 정하고(여기서 한 번을 쓴다), 연습은 화면이 정한다 */
+async function onStart() {
+  running.value = true
+  error.value = ''
+  track(official.value ? 'cup_go' : 'cup_practice_go', { gameKey: KEY, step: round.value })
+  if (!official.value || !tryId.value) {
+    targetMs.value = randomTarget(...PRACTICE_RANGE)
+    return stopwatch.value?.begin(targetMs.value, practiceLead())
+  }
+  const mine = round.value
+  try {
+    const { data } = await POST('/api/cup/tries/{tryId}/go', { path: { tryId: tryId.value }, quiet: true })
+    if (round.value !== mine) return
+    targetMs.value = data.targetMs
+    setMe({ triesLeft: data.triesLeft })
+    stopwatch.value?.begin(data.targetMs, data.leadMs)
+  } catch (e) {
+    if (round.value !== mine) return
+    const status = (e as { response?: { status?: number } }).response?.status
+    // 다른 기기에서 새로 시작했거나 오늘 횟수를 다 썼다: 연습으로 돌아가 지금 상태를 다시 받는다
+    if (status && status < 500) {
+      practice()
+      error.value = message(e, '도전을 시작하지 못했어요')
+      load()
+    } else {
+      running.value = false
+      stopwatch.value?.reset()
+      error.value = '인터넷이 끊겨 시작하지 못했어요. 다시 눌러 주세요'
+    }
+  }
+}
 function onGo() {
   running.value = true
-  track(official.value ? 'cup_go' : 'cup_practice_go', { gameKey: KEY, step: round.value })
-  // 기다리지 않는다: 이 신호가 늦거나 끊겨도 재는 것은 그대로다
-  if (official.value && tryId.value) POST('/api/cup/tries/{tryId}/go', { path: { tryId: tryId.value }, quiet: true }).catch(() => {})
 }
 async function onStop(measuredMs: number) {
   running.value = false
   const errorMs = Math.abs(measuredMs - targetMs.value)
   track(official.value ? 'cup_stop' : 'cup_practice_stop', { gameKey: KEY, step: round.value, value: `error=${errorMs}` })
-  result.value = { measuredMs, errorMs, official: official.value }
+  result.value = { targetMs: targetMs.value, measuredMs, errorMs, official: official.value }
   if (official.value) return void send()
-  if (!event.value) return
   const mine = round.value
-  try {
-    const { data } = await GET('/api/cup/{id}/practice-rank', { path: { id: event.value.id }, query: { errorMs }, quiet: true })
-    // 아무도 기록이 없을 때의 '1위'는 겨룬 결과가 아니다
-    if (round.value === mine && result.value && cup.value?.top.length) result.value = { ...result.value, rank: data.rank }
-  } catch {
-    // 순위를 몰라도 기록은 보인다
+  if (event.value) {
+    try {
+      const { data } = await GET('/api/cup/{id}/practice-rank', { path: { id: event.value.id }, query: { errorMs }, quiet: true })
+      // 아무도 기록이 없을 때의 '1위'는 겨룬 결과가 아니다
+      if (round.value === mine && result.value && cup.value?.top.length) result.value = { ...result.value, rank: data.rank }
+    } catch {
+      // 순위를 몰라도 기록은 보인다
+    }
   }
+  if (round.value === mine) prepareStory()
 }
 
 /** 잰 기록을 낸다. 끊겼으면 그대로 두고 다시 보낸다 (서버는 처음 받은 기록 하나만 남긴다) */
@@ -255,9 +298,10 @@ async function send() {
   sending.value = true
   try {
     const { data } = await POST('/api/cup/tries/{tryId}/submit', { path: { tryId: tryId.value }, body: { measuredMs: r.measuredMs }, quiet: true })
-    result.value = { ...r, measuredMs: data.measuredMs, errorMs: data.errorMs, rank: data.rank, best: data.best, bestErrorMs: data.bestErrorMs, failed: undefined, retry: false }
+    result.value = { ...r, targetMs: data.targetMs, measuredMs: data.measuredMs, errorMs: data.errorMs, rank: data.rank, best: data.best, bestErrorMs: data.bestErrorMs, failed: undefined, retry: false }
     setMe({ triesLeft: data.triesLeft })
     load()
+    prepareStory()
   } catch (e) {
     const status = (e as { response?: { status?: number } }).response?.status
     const refused = !!status && status < 500
@@ -281,9 +325,69 @@ function signUp() {
 async function share() {
   const r = result.value
   track('cup_share', { gameKey: KEY })
-  const text = r ? `${secText(targetMs.value)}초에 멈추기, 나는 ${diffText(r.errorMs)} 차이. 너는?` : `${secText(targetMs.value)}초에 딱 멈출 수 있어?`
+  const text = r ? `숨은 초시계를 ${secText(r.targetMs)}초에 멈추기, 나는 ${diffText(r.errorMs)} 차이. 너는?` : '정해진 초에 딱 멈출 수 있어?'
   const dest = await sendLink(`${window.location.origin}/cup?utm_source=share&utm_campaign=cup`, text, { title: '친구에게 보내기', button: '나도 해 보기', place: 'cup' })
   if (dest) track('cup_shared', { gameKey: KEY, value: dest })
+}
+
+// ── 스토리 그림 (12/22): 결과가 나오면 미리 찍어 둔다 ──
+let story: typeof import('@/utils/storyShare') | null = null
+const storyFile = ref<File | null>(null)
+const storyFailed = ref(false)
+const guideOpen = ref(false)
+const saveView = ref<string | null>(null)
+async function prepareStory() {
+  const r = result.value
+  if (!r || r.failed) return
+  const mine = round.value
+  storyFile.value = null
+  storyFailed.value = false
+  try {
+    const [mod, card] = await Promise.all([import('@/utils/storyShare'), import('../../components/share/CupStoryCard.vue').then((m) => m.default)])
+    story = mod
+    const file = await mod.componentFile(card, {
+      title: r.official ? event.value?.title : null, targetMs: r.targetMs, measuredMs: r.measuredMs, errorMs: r.errorMs,
+      rank: r.rank ?? null, official: r.official,
+    }, 'dark', `match-cup-${r.measuredMs}.png`)
+    if (round.value === mine) storyFile.value = file
+  } catch {
+    if (round.value === mine) storyFailed.value = true
+  }
+}
+const storyLink = () => withShareRef(`${window.location.origin}/cup?utm_source=instagram&utm_medium=story&utm_campaign=cup`)
+function onStory() {
+  if (!storyGuideNeeded()) return shareStory()
+  void copyText(storyLink())
+  track('story_guide', { gameKey: KEY, value: 'open' })
+  guideOpen.value = true
+}
+function guideGo() {
+  storyGuideSeen()
+  guideOpen.value = false
+  shareStory()
+}
+function shareStory() {
+  const file = storyFile.value
+  if (!file || !story) return
+  track('cup_share', { gameKey: KEY, value: 'story' })
+  try { localStorage.setItem('story_shared', '1') } catch { /* 못 남기면 안내가 다시 보일 뿐 */ }
+  const link = storyLink()
+  void copyText(link)
+  // 앱: 인스타 스토리 편집기를 바로 열고 결과 카드를 붙인다 (임기응변 결과와 같게)
+  if (hasNativeInstagram) {
+    void story.openInstagramStoryNative(file, 'dark', link).then((r) => {
+      if (r === 'opened') return
+      if (r === 'not_installed') return showToast('인스타그램 앱이 있어야 스토리에 올릴 수 있어요')
+      void story!.shareFiles([file])
+    })
+    return
+  }
+  void story.shareFiles([file]).then((r) => {
+    track('cup_shared', { gameKey: KEY, value: `story:${r}` })
+    // 앱 안 브라우저는 내려받기가 저장되지 않는다: 그림을 띄워 길게 눌러 저장하게
+    if (r === 'saved' && story?.inAppBrowser) saveView.value = URL.createObjectURL(file)
+    else if (r === 'saved') showToast('그림을 저장했어요. 링크도 복사했어요')
+  })
 }
 
 // 시작·끝 시각이 지나면 화면도 넘어간다 (재는 중에는 건드리지 않는다)

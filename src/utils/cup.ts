@@ -22,3 +22,22 @@ export function verdict(errorMs: number) {
   if (errorMs <= 1000) return '조금 빗나갔어요'
   return '많이 빗나갔어요'
 }
+
+/** 서버 CupService.SUPERSEDED: 다른 기기(새 창)에서 새로 시작해 이 도전이 닫혔다. 잘못이 아니니 빨갛게 보이지 않는다 */
+export const SUPERSEDED = '다른 기기에서 새로 시작해 이 도전은 끝났어요'
+
+/** 연습(대회가 없거나 가입 전): 대회 기본 범위와 같게 3.00~9.99초 */
+export const PRACTICE_RANGE = [3000, 9990] as const
+
+/** 서버 CupService.randomTarget과 같게: 범위 안에서 고르게, 0.01초 단위 */
+export function randomTarget(minMs: number, maxMs: number) {
+  const lo = Math.round(minMs / 10)
+  const hi = Math.round(maxMs / 10)
+  return (lo + Math.floor(Math.random() * (hi - lo + 1))) * 10
+}
+
+/** 연습의 카운트다운 + 기다림 (서버 COUNTDOWN_MS + DELAY 0.3~1.5초) */
+export const practiceLead = () => 3000 + 300 + Math.floor(Math.random() * 1201)
+
+/** "3.00~9.99초" (한 점이면 "7.77초") */
+export const rangeText = (minMs: number, maxMs: number) => (minMs === maxMs ? `${secText(minMs)}초` : `${secText(minMs)}~${secText(maxMs)}초`)

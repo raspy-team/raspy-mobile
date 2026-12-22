@@ -2110,7 +2110,7 @@ export interface paths {
         put?: never;
         /**
          * 도전 하나 받기
-         * @description 초시계를 누르기 전까지는 횟수를 쓰지 않는다
+         * @description 시작을 누르기 전까지는 횟수를 쓰지 않는다. 열려 있던 도전(다른 기기)은 닫힌다
          */
         post: operations["reserve"];
         delete?: never;
@@ -2166,8 +2166,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * 초시계를 눌렀다
-         * @description 이때 한 번을 쓴다
+         * 시작을 눌렀다
+         * @description 이때 한 번을 쓰고, 이번 목표 초와 초시계가 돌기까지의 시간(leadMs)을 받는다. 다른 기기에서 새로 시작해 닫힌 도전이면 400과 그 말
          */
         post: operations["go"];
         delete?: never;
@@ -6499,7 +6499,9 @@ export interface components {
         EventRequest: {
             title: string;
             /** Format: int64 */
-            targetMs: number;
+            targetMinMs: number;
+            /** Format: int64 */
+            targetMaxMs: number;
             prize?: string;
             /** Format: date-time */
             startsAt: string;
@@ -6514,7 +6516,9 @@ export interface components {
             id: number;
             title: string;
             /** Format: int64 */
-            targetMs: number;
+            targetMinMs: number;
+            /** Format: int64 */
+            targetMaxMs: number;
             prize?: string;
             /** Format: date-time */
             startsAt: string;
@@ -7511,8 +7515,6 @@ export interface components {
         TryResponse: {
             /** Format: int64 */
             tryId: number;
-            /** Format: int64 */
-            targetMs: number;
             /** Format: int32 */
             triesLeft: number;
         };
@@ -7525,11 +7527,21 @@ export interface components {
             errorMs: number;
             /** Format: int64 */
             measuredMs: number;
+            /** Format: int64 */
+            targetMs: number;
             /** Format: int32 */
             rank?: number;
             best: boolean;
             /** Format: int64 */
             bestErrorMs: number;
+            /** Format: int32 */
+            triesLeft: number;
+        };
+        GoResponse: {
+            /** Format: int64 */
+            targetMs: number;
+            /** Format: int64 */
+            leadMs: number;
             /** Format: int32 */
             triesLeft: number;
         };
@@ -9528,7 +9540,9 @@ export interface components {
             id: number;
             title: string;
             /** Format: int64 */
-            targetMs: number;
+            targetMinMs: number;
+            /** Format: int64 */
+            targetMaxMs: number;
             prize?: string;
             /** Format: date-time */
             startsAt: string;
@@ -9546,6 +9560,8 @@ export interface components {
             errorMs?: number;
             /** Format: int64 */
             measuredMs?: number;
+            /** Format: int64 */
+            targetMs?: number;
             /** Format: int32 */
             triesLeft: number;
             excluded: boolean;
@@ -9560,6 +9576,8 @@ export interface components {
             errorMs: number;
             /** Format: int64 */
             measuredMs: number;
+            /** Format: int64 */
+            targetMs?: number;
             me: boolean;
         };
         PracticeRank: {
@@ -9903,6 +9921,8 @@ export interface components {
             rank?: number;
             /** Format: int64 */
             errorMs?: number;
+            /** Format: int64 */
+            targetMs?: number;
             excluded: boolean;
             /** Format: date-time */
             joinedAt: string;
@@ -9913,11 +9933,14 @@ export interface components {
             /** Format: date-time */
             at: string;
             /** Format: int64 */
+            targetMs?: number;
+            /** Format: int64 */
             measuredMs?: number;
             /** Format: int64 */
             errorMs?: number;
             /** Format: int64 */
             serverMs?: number;
+            closed: boolean;
         };
         AdminChatLine: {
             /** Format: int64 */
@@ -12915,7 +12938,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["Unit"];
+                    "*/*": components["schemas"]["GoResponse"];
                 };
             };
         };

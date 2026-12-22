@@ -6156,7 +6156,7 @@ export interface paths {
         };
         /**
          * 채널별 유입 (관리자)
-         * @description 최근 days일 동안 처음 온 사람을 채널별로 센다. 로봇·봇 계정·기존 사용자는 뺀다
+         * @description 최근 days일 동안 처음 온 사람을 채널별로 센다. 로봇·봇 계정·기존 사용자는 뺀다. cup·cupTotal은 기록 대회 흐름(열기→연습→가입→신청→정식 도전→보냄)을 채널·캠페인별 사람 수로
          */
         get: operations["report_1"];
         put?: never;
@@ -9945,6 +9945,24 @@ export interface components {
             viaShare: number;
             /** Format: int32 */
             versusPeople: number;
+            /** Format: int32 */
+            cupPlayed: number;
+        };
+        CupRow: {
+            channel: string;
+            campaign?: string;
+            /** Format: int32 */
+            opened: number;
+            /** Format: int32 */
+            practiced: number;
+            /** Format: int32 */
+            signedUp: number;
+            /** Format: int32 */
+            joined: number;
+            /** Format: int32 */
+            tried: number;
+            /** Format: int32 */
+            shared: number;
         };
         EventRow: {
             channel: string;
@@ -9964,6 +9982,8 @@ export interface components {
             botVisits: number;
             events: components["schemas"]["EventRow"][];
             eventTotal: components["schemas"]["EventRow"];
+            cup: components["schemas"]["CupRow"][];
+            cupTotal: components["schemas"]["CupRow"];
         };
     };
     responses: never;

@@ -11775,7 +11775,7 @@
           "유입 측정"
         ],
         "summary": "채널별 유입 (관리자)",
-        "description": "최근 days일 동안 처음 온 사람을 채널별로 센다. 로봇·봇 계정·기존 사용자는 뺀다",
+        "description": "최근 days일 동안 처음 온 사람을 채널별로 센다. 로봇·봇 계정·기존 사용자는 뺀다. cup·cupTotal은 기록 대회 흐름(열기→연습→가입→신청→정식 도전→보냄)을 채널·캠페인별 사람 수로",
         "operationId": "report_1",
         "parameters": [
           {
@@ -23925,6 +23925,7 @@
       "ChannelRow": {
         "required": [
           "channel",
+          "cupPlayed",
           "homescreen",
           "played",
           "returned",
@@ -23970,6 +23971,54 @@
           "versusPeople": {
             "type": "integer",
             "format": "int32"
+          },
+          "cupPlayed": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "CupRow": {
+        "required": [
+          "channel",
+          "joined",
+          "opened",
+          "practiced",
+          "shared",
+          "signedUp",
+          "tried"
+        ],
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string"
+          },
+          "campaign": {
+            "type": "string"
+          },
+          "opened": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "practiced": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "signedUp": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "joined": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tried": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "shared": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -23998,6 +24047,8 @@
       "Report": {
         "required": [
           "botVisits",
+          "cup",
+          "cupTotal",
           "eventTotal",
           "events",
           "existingUsers",
@@ -24036,6 +24087,15 @@
           },
           "eventTotal": {
             "$ref": "#/components/schemas/EventRow"
+          },
+          "cup": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CupRow"
+            }
+          },
+          "cupTotal": {
+            "$ref": "#/components/schemas/CupRow"
           }
         }
       }

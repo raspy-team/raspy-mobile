@@ -376,6 +376,7 @@ function shareStory() {
   // 앱: 인스타 스토리 편집기를 바로 열고 결과 카드를 붙인다 (임기응변 결과와 같게)
   if (hasNativeInstagram) {
     void story.openInstagramStoryNative(file, 'dark', link).then((r) => {
+      track('cup_shared', { gameKey: KEY, value: `story:${r}` }) // 앱에서 올린 것도 퍼널에 센다 (12/22 시뮬레이터에서 빠진 것을 찾음)
       if (r === 'opened') return
       if (r === 'not_installed') return showToast('인스타그램 앱이 있어야 스토리에 올릴 수 있어요')
       void story!.shareFiles([file])

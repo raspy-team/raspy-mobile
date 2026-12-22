@@ -5,9 +5,11 @@ import { rememberReturnTo } from '../utils/authRedirect'
 import { GUEST_GAMES } from '../utils/guestGames'
 import { tokenAlive } from '../utils/tokenAlive'
 
-// /cup: 기록 대회는 가입 전에도 연습하고 순위를 본다 (12/21)
+// /cup: 기록 대회는 가입 전에도 연습하고 순위를 본다 (12/21). 열린 것은 로그인 전 손님에게만이다(GUEST_OPEN):
+// 로그인한 사람까지 열어 두니, 가입하고 첫 설정(별명 · 약관 동의 · 만 14세 이상)을 건너뛴 채 상금 대회에 신청하고 도전했다 (12/22 시뮬레이터)
 // /live/·/watch/·/vote/: 중계·관전·투표 링크는 로그인 전에도 (경로 5 리뷰 S1, 경로 2 리뷰 N3)
-const OPEN = ['/init', '/group/login', '/password-reset', '/oauth/callback', '/welcome', '/dev', '/club/join', '/s/', '/try/', '/live/', '/watch/', '/vote/', '/cup']
+const OPEN = ['/init', '/group/login', '/password-reset', '/oauth/callback', '/welcome', '/dev', '/club/join', '/s/', '/try/', '/live/', '/watch/', '/vote/']
+const GUEST_OPEN = ['/cup']
 // 확인한 표시는 그 로그인(토큰)에만 붙인다. 로그아웃이 페이지를 새로 열지 않아, 같은 탭에서 첫 설정을 안 끝낸 아이디로 로그인하면
 // /welcome을 건너뛰었고, 로그아웃한 사람도 열린 주소처럼 지나갔다 (경로 1 리뷰 N12)
 // 확인한 토큰은 기기에도 남긴다: 첫 설정은 한 번 끝나면 되돌아가지 않는데, 앱을 열 때마다 첫 화면이 서버 답(최대 6초)을 기다렸다 (11/11 쌓이는 피로 전수표)
@@ -36,6 +38,7 @@ function toStart(to) {
 export function installOnboardingGuard(router) {
   router.beforeEach(async (to) => {
     if (OPEN.some((p) => to.path.startsWith(p))) return true
+    if (GUEST_OPEN.some((p) => to.path.startsWith(p)) && !tokenAlive()) return true
     // 없는 주소는 누구에게나 '이 페이지는 없어요'를 보인다 (quality-rules G-4: 로그인 전이면 말없이 시작 화면으로 보내 무슨 일인지 몰랐다)
     if (to.matched.some((r) => r.path.includes(':pathMatch'))) return true
     if (doneFor && doneFor === token() && tokenAlive()) return true

@@ -8,7 +8,7 @@ export function useKeyboardFit(root: Ref<HTMLElement | null>, action: Ref<HTMLEl
   /** 쓰는 중: 화면을 더 올릴 수 있게 아래에 빈 자리를 둔다 (문서가 짧으면 스크롤이 안 된다) */
   const typing = ref(false)
   const vv = typeof window !== 'undefined' ? window.visualViewport : null
-  let timers: number[] = []
+  const timers: number[] = []
 
   function fit() {
     const el = root.value

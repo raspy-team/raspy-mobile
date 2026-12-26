@@ -182,7 +182,6 @@ const loading = ref(true)
 const loadFailed = ref(false)
 const sheet = ref('')
 
-const ability = computed(() => qs.value.ability || '')
 // 예전 주소의 경기순·별점순·popular는 순위순으로 (정렬을 둘로 줄였다)
 const sort = computed(() => (qs.value.sort === 'recent' ? 'recent' : 'rank'))
 const kind = computed(() => qs.value.kind || 'ALL')
@@ -197,20 +196,12 @@ const filtered = computed(() => !!qs.value.q || FILTER_KEYS.some((k) => qs.value
 function choices(key) {
   return options.value?.[SITUATIONS.find((f) => f.key === key).list] ?? []
 }
-function labelOf(key) {
-  const v = qs.value[key]
-  return v ? choices(key).find((o) => o.key === v)?.label : ''
-}
 function setQuery(patch) {
   const next = { ...qs.value, ...patch }
   Object.keys(next).forEach((k) => !next[k] && delete next[k])
   qs.value = next
   const url = router.resolve({ query: next }).fullPath
   window.history.replaceState({ ...window.history.state, current: url }, '', url)
-}
-function pick(v) {
-  setQuery({ [sheet.value]: v })
-  sheet.value = ''
 }
 function clearFilters() {
   q.value = ''

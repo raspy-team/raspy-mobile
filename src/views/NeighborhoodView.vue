@@ -106,6 +106,7 @@ import NeighborhoodPick from '../components/neighborhood/NeighborhoodPick.vue'
 import { UiBadge, UiButton, UiCard, UiEmptyState, UiSheet, UiSkeleton, UiTopBar } from '../components/ui'
 import { useToast } from '../composables/useToast'
 import { confirmDialog } from '../composables/useConfirm'
+import { session, SS } from '../utils/storage'
 
 type Mine = components['schemas']['MyNeighborhoods']
 
@@ -173,7 +174,7 @@ async function goBack() {
 // 신청하다 동네가 없어 막혔으면 그 신청을 이어서 한다 (api.js가 남긴 pending_apply)
 async function continueApply() {
   let pending = null
-  try { pending = JSON.parse(sessionStorage.getItem('pending_apply') || 'null'); sessionStorage.removeItem('pending_apply') } catch { pending = null }
+  try { pending = JSON.parse(session.get(SS.PENDING_APPLY) || 'null'); session.remove(SS.PENDING_APPLY) } catch { pending = null }
   if (!pending?.url) return false
   const ok = await api.post(pending.url, null, pending.params ? { params: pending.params } : undefined).then(() => true).catch(() => false)
   return ok

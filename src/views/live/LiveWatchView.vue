@@ -117,10 +117,11 @@ import { UiAvatar, UiButton, UiCard, UiChip, UiEmptyState, UiRollNumber, UiSkele
 import LiveBreakCard, { type LiveBreak } from '../../components/live/LiveBreakCard.vue'
 import LiveMediaStrip from '../../components/live/LiveMediaStrip.vue'
 import LiveKickoffCard from '../../components/live/LiveKickoffCard.vue'
+import { local, LS, getToken } from '../../utils/storage'
 
 const REACTIONS = ['👏', '🔥', '😮', '😂', '💪']
 const STATUS: Record<string, string> = { SCHEDULED: '곧 시작해요', RESULT_PENDING: '경기 끝 · 결과 확인 중', COMPLETED: '끝난 경기', CANCELED: '취소된 경기' }
-const ANON_KEY = 'live.anonymous'
+const ANON_KEY = LS.LIVE_ANONYMOUS
 const route = useRoute()
 const router = useRouter()
 const { showToast } = useToast()
@@ -133,7 +134,7 @@ const lastBreak = ref<LiveBreak | null>(null)
 const thanksFrom = ref('')
 const anon = ref(readAnon())
 // 로그인 전에 중계 링크를 연 사람: 점수만 보고, 응원·반응은 가입한 뒤에 (경로 5 리뷰 S1: 가입 화면부터 만났다)
-const guest = (() => { try { return !localStorage.getItem('raspy_access_token2') } catch { return true } })()
+const guest = !getToken()
 const canAct = computed(() => !guest && (live.value?.status === 'IN_PROGRESS' || live.value?.status === 'SCHEDULED'))
 function joinToCheer() {
   rememberReturnTo(route.fullPath)
@@ -141,7 +142,7 @@ function joinToCheer() {
 }
 
 function readAnon() {
-  try { return localStorage.getItem(ANON_KEY) === 'true' } catch { return false }
+  return local.get(ANON_KEY) === 'true'
 }
 
 const offline = ref(false)
@@ -232,7 +233,7 @@ function subscribe() {
   }, anon.value ? { anon: 'true' } : {})
 }
 function resubscribe() {
-  try { localStorage.setItem(ANON_KEY, String(anon.value)) } catch { /* 이번만 따른다 */ }
+  local.set(ANON_KEY, String(anon.value)) // 못 남기면 이번만 따른다
   subscribe()
 }
 

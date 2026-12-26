@@ -353,7 +353,10 @@ const afterLeave = () => {
   modalVisible.value = false
   emit('close')
   // 주소(/games/:id/comments)로 열었으면 닫을 때 빈 화면에 남지 않게 돌아간다
-  if (route.name === 'GameComments') window.history.state?.back ? router.back() : router.replace('/feed')
+  if (route.name === 'GameComments') {
+    if (window.history.state?.back) router.back()
+    else router.replace('/feed')
+  }
 }
 
 // 바텀시트 드래그

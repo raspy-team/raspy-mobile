@@ -1,5 +1,5 @@
 // 폰 위치 (동네 인증). 실패 이유를 사람이 알아들을 말로 바꾼다
-// 앱(Capacitor) 안이면 브라우저가 아니라 휴대폰 설정에서 켠다 (nativeBridge.js와 같은 표시)
+// 앱(Capacitor) 안이면 브라우저가 아니라 휴대폰 설정에서 켠다 (nativeBridge.ts와 같은 표시)
 const IN_APP = /raspy-(ios|android)/i.test(navigator.userAgent)
 
 export type Position = { lat: number; lon: number; accuracy: number }

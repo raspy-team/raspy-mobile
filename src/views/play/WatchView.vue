@@ -55,6 +55,7 @@ import type { components } from '@/api/schema'
 import { WS_URL } from '@/config/server'
 import { feel } from '../../utils/feel'
 import { UiAvatar, UiButton, UiEmptyState, UiSkeleton, UiTopBar } from '../../components/ui'
+import { getToken } from '../../utils/storage'
 
 type State = components['schemas']['WatchState']
 
@@ -65,7 +66,7 @@ const state = ref<State | null>(null)
 const error = ref('')
 const busy = ref(false)
 // 로그인 전에 관전 링크를 연 사람: 보기만 하고 응원은 가입한 뒤에 (경로 2 리뷰 N1·N3: 관전 링크가 가입 벽이었다)
-const guest = (() => { try { return !localStorage.getItem('raspy_access_token2') } catch { return true } })()
+const guest = !getToken()
 const canCheer = computed(() => !guest && state.value?.status === 'PLAYING' && !state.value.player)
 function joinToCheer() {
   rememberReturnTo(route.fullPath)
@@ -102,7 +103,7 @@ onMounted(async () => {
   await load()
   client = new Client({
     brokerURL: WS_URL,
-    connectHeaders: guest ? { guest: '1' } : { token: localStorage.getItem('raspy_access_token2') || '' },
+    connectHeaders: guest ? { guest: '1' } : { token: getToken() || '' },
     reconnectDelay: 3000,
     debug: () => {},
     onConnect: () => client?.subscribe(`/topic/watch/${gameId}`, () => load()),

@@ -10,7 +10,7 @@
 |---|---|
 | 프레임워크 | Vue 3, Vue Router |
 | 빌드 | Vite (포트 8081) |
-| 언어 | JavaScript + TypeScript (새 코드는 TS 권장) |
+| 언어 | TypeScript (화면 밖 .js는 옛 API 묶음 `src/api/api.js`와 약관 원문 `src/content/legal.js`뿐). 화면(.vue)은 일부가 아직 JS |
 | 스타일 | Tailwind(색은 직접 만든 잉크·시그널), 서체 Geist·Pretendard·Geist Mono, 아이콘 Lucide, 공통 부품 [`src/components/ui/`](src/components/ui/README.md) |
 | 실시간 | STOMP WebSocket |
 | 에러 추적 | Sentry (`VITE_SENTRY_DSN`이 있을 때만) |
@@ -21,7 +21,9 @@
 cp .env.example .env.local   # 처음 한 번. 키는 비워도 실행된다
 npm ci
 npm run serve:dev            # http://localhost:8081, 백엔드는 http://localhost:8080
-npm run build                # API 주소 검사 → 타입 검사 → 운영 빌드
+npm run build                # API 주소 검사 → lint → 타입 검사 → 시험 → 운영 빌드
+npm run lint                 # eslint 9 (eslint.config.js). .vue·.ts·.js 모두
+npm test                     # 자동 시험 (vitest, src/**/*.test.ts). 몇 초
 npm run api:sync             # 로컬 백엔드에서 API 문서·타입을 다시 받는다 (API가 바뀌면)
 npm run check:names          # JS 화면(타입 검사를 안 받는 파일)에서 정의 안 한 이름을 찾는다. 1분쯤. 빌드에는 없다
 ```
@@ -36,7 +38,7 @@ npm run check:names          # JS 화면(타입 검사를 안 받는 파일)에�
 | 항목 | 값 |
 |---|---|
 | 패키지 | `com.songostudio.match` (Android·iOS 같음) |
-| 앱인지 알아보기 | User-Agent에 `raspy-android` / `raspy-ios` (`src/utils/nativeBridge.js`) |
+| 앱인지 알아보기 | User-Agent에 `raspy-android` / `raspy-ios` (`src/utils/nativeBridge.ts`) |
 | 서명 키 | 리포 밖 `~/.config/match/android-upload.properties`와 `match-upload.jks`. **잃으면 구글에 키 재설정을 요청해야 하니 따로 백업한다** |
 | 아이콘·시작 화면 | `assets/`의 원본에서 만든다 (원본은 `public/favicon.svg`) |
 
@@ -62,7 +64,7 @@ npx capacitor-assets generate --android --ios # 아이콘·시작 화면 다시 
 
 | 경로 | 내용 |
 |---|---|
-| `src/views/` | 화면. 주소는 `src/router/router.js` |
+| `src/views/` | 화면. 주소는 `src/router/router.ts` |
 | `src/components/ui/` | 공통 부품(버튼·시트·카드 ...)과 디자인 규칙 |
 | `src/api/` | `client.ts`(타입 있는 호출), `api.js`(기존 호출), `openapi.json`·`schema.d.ts`(백엔드에서 받은 문서) |
 | `src/stores/` | 앱 전체 상태 (알림함, 서버 연결) |
@@ -75,7 +77,7 @@ npx capacitor-assets generate --android --ios # 아이콘·시작 화면 다시 
 
 - **새 코드는 API를 `src/api/client.ts`의 `GET`/`POST`로 부른다.** 주소·변수·본문이 타입으로 검사된다. 기존 화면의 `api.js` 호출은 일부러 옮기지 않는다
 - 빌드는 백엔드에 없는 API를 부르면 실패한다 (`scripts/check-api.mjs`)
-- 서버에 반복해서 묻지(폴링) 않는다. 변경 신호는 `src/websocket/userChannel.js`의 `refreshOnChange`로 받는다
+- 서버에 반복해서 묻지(폴링) 않는다. 변경 신호는 `src/websocket/userChannel.ts`의 `refreshOnChange`로 받는다
 - 화면은 `src/components/ui/`의 부품으로 만든다. 흑백이 기본이고 색은 시그널 하나뿐이다. 규칙은 [`src/components/ui/README.md`](src/components/ui/README.md)
 - 말투는 "~해요"
 

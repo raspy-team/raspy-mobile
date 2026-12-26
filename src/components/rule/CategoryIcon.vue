@@ -17,7 +17,7 @@
 </template>
 
 <script setup>
-// 종목 아이콘. 앱의 다른 아이콘과 같은 선 굵기로 그린다 (sportIcons.js). 색은 글자색을 따른다
+// 종목 아이콘. 앱의 다른 아이콘과 같은 선 굵기로 그린다 (sportIcons.ts). 색은 글자색을 따른다
 import { computed, defineProps } from 'vue'
 import { categoryKey } from '../../utils/rule'
 import { sportIcon } from './sportIcons'

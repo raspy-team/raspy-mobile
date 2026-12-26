@@ -27,6 +27,7 @@
 import { UiButton, UiSheet } from '../ui'
 import { inAppBrowser, hasNativeInstagram } from '@/utils/nativeBridge'
 import { appDownloadable, APP_PAGE } from '@/utils/appStore'
+import { local, LS } from '../../utils/storage'
 
 /** line: 맨 아래 한 줄 (임기응변이 아닌 게임은 '같은 상황'이 아니다, 11/17) */
 defineProps<{ modelValue: boolean; line?: string }>()
@@ -44,12 +45,12 @@ const STEPS = [
 <script lang="ts">
 // 웹은 늘 안내한다: 스토리 편집기를 대신 열 수 없어 안내가 곧 기능이다 (11/14 고병연).
 // 앱은 두 번 본 뒤로 바로 인스타를 연다: 판마다 같은 안내는 피로다 (11/11 쌓이는 피로)
-const KEY = 'story_guide_seen'
+const KEY = LS.STORY_GUIDE_SEEN
 export function storyGuideNeeded(): boolean {
   if (!hasNativeInstagram) return true
-  try { return Number(localStorage.getItem(KEY) || 0) < 2 } catch { return false }
+  return Number(local.get(KEY) || 0) < 2
 }
 export function storyGuideSeen() {
-  try { localStorage.setItem(KEY, String(Number(localStorage.getItem(KEY) || 0) + 1)) } catch { /* 다음에도 안내가 뜰 뿐 */ }
+  local.set(KEY, String(Number(local.get(KEY) || 0) + 1)) // 못 남기면 다음에도 안내가 뜰 뿐
 }
 </script>

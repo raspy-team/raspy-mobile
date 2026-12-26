@@ -113,6 +113,7 @@ import { feel } from '@/utils/feel'
 import { UiButton, UiCard, UiEmptyState, UiSkeleton, UiSpinner, UiTopBar } from '../../components/ui'
 import { useToast } from '../../composables/useToast'
 import ShareResultButton from '../../components/share/ShareResultButton.vue'
+import { getToken } from '../../utils/storage'
 
 type State = components['schemas']['BattleStateResponse']
 // 퐁: b 공, p 라켓, s 점수. 흔들기: c 횟수, left 남은 초
@@ -179,7 +180,7 @@ function connect() {
   const s = state.value
   client = new Client({
     brokerURL: WS_URL,
-    connectHeaders: { token: localStorage.getItem('raspy_access_token2') || '' },
+    connectHeaders: { token: getToken() || '' },
     reconnectDelay: 2000,
     debug: () => {},
     onConnect: () => {

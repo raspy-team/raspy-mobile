@@ -50,10 +50,11 @@
 // 맞히면 응원 리그 점수(유닛)가 1 ÷ 이길 확률 − 1만큼 오른다. 고를 때 정해진다.
 // 편마다 못 고르는 까닭이 있으면 서버가 준다 (지금은 없다: 아는 사이도 다 연다, 고병연 11/3). 경기 중 응원(포인트 없음)은 중계 화면(/live)에서
 import { ref, computed, onMounted } from 'vue'
+import { local, LS } from '../../utils/storage'
 const explainCheer = (() => {
   try {
-    const n = Number(localStorage.getItem('explain_cheer') || 0)
-    localStorage.setItem('explain_cheer', String(n + 1))
+    const n = Number(local.get(LS.EXPLAIN_CHEER) || 0)
+    local.set(LS.EXPLAIN_CHEER, String(n + 1))
     return n < 3
   } catch { return true }
 })()

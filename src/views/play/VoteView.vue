@@ -25,12 +25,13 @@ import { getVisitorId } from '@/utils/visit'
 import type { components } from '@/api/schema'
 import VoteCard from '../../components/appgame/VoteCard.vue'
 import { UiButton, UiEmptyState, UiSkeleton, UiTopBar } from '../../components/ui'
+import { getToken } from '../../utils/storage'
 
 const route = useRoute()
 const card = ref<components['schemas']['AppVoteCard'] | null>(null)
 const error = ref('')
 // 로그인 전에 투표 링크를 연 사람: 기기 번호로 한 표 (가입 벽에 표가 모이지 않아 판이 멈췄다, 경로 2 리뷰 N3)
-const loggedIn = (() => { try { return !!localStorage.getItem('raspy_access_token2') } catch { return false } })()
+const loggedIn = !!getToken()
 const guestId = loggedIn ? undefined : getVisitorId() || undefined
 const TITLES: Record<string, string> = { sentence: '어느 문장이 더 감동적인가요?', excuse: '어느 변명이 더 그럴듯한가요?', balance: '어느 쪽이 더 설득력 있나요?' }
 

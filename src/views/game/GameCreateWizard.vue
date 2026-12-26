@@ -198,8 +198,9 @@ import { localIso, quickTimes } from '../../utils/when'
 import { matchTime } from '../../utils/format'
 import { allowedFormats, TEAM_SIZES, GROUP_SIZES, VENUES, isRemote } from '../../utils/gameFormat'
 import {
-  UiAvatar, UiButton, UiCard, UiChip, UiEmptyState, UiInput, UiList, UiListItem, UiListSkeleton, UiSheet, UiSkeleton, UiSpinner, UiTopBar,
+  UiAvatar, UiButton, UiCard, UiChip, UiEmptyState, UiInput, UiList, UiListItem, UiListSkeleton, UiSheet, UiSkeleton, UiTopBar,
 } from '../../components/ui'
+import { local, LS } from '../../utils/storage'
 
 const route = useRoute()
 const router = useRouter()
@@ -308,7 +309,7 @@ async function loadSports() {
     // 판 수가 같은 규칙끼리 순서가 없어 체스·카트라이더가 맨 위, 배드민턴·탁구가 첫 화면 밖에 있었다
     // 지난번에 고른 종목을 맨 앞에 (quality-rules Q-3: 아는 값은 채워 둔다). 나머지는 많이 쓰는 순
     let last = ''
-    try { last = localStorage.getItem('last_sport') || '' } catch { /* 못 읽으면 많이 쓰는 순 그대로 */ }
+    last = local.get(LS.LAST_SPORT) || '' // 못 읽으면 많이 쓰는 순 그대로
     sports.value = [...bySport.values()].sort((a, b) => Number(b.name === last) - Number(a.name === last) || b.plays - a.plays || Number(a.ext) - Number(b.ext))
     // 이웃 알림의 '먼저 경기를 열어 보세요'(?sport=배드민턴)로 왔으면 그 종목을 골라 둔다 (docs/ai-residents.md 4)
     if (wantSport && !ruleId.value) {
@@ -339,7 +340,7 @@ function backToSports() {
   pickedSport.value = ''
 }
 function pickSport(s) {
-  try { localStorage.setItem('last_sport', s.name) } catch { /* 못 남기면 다음에도 많이 쓰는 순 */ }
+  local.set(LS.LAST_SPORT, s.name) // 못 남기면 다음에도 많이 쓰는 순
   ruleId.value = s.top.id
   rule.value = s.top
   autoPicked.value = true

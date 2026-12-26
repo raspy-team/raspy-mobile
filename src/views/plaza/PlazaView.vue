@@ -205,6 +205,7 @@ import MatchMascot from '../../components/mascot/MatchMascot.vue'
 import ReportSheet from '../../components/safety/ReportSheet.vue'
 import { UiButton, UiIcon, UiIconButton, UiSheet, UiSkeleton, UiSpinner, UiTopBar } from '../../components/ui'
 import type { PlazaScene, MapObj, Person } from '../../components/plaza/PlazaScene'
+import { local, LS } from '../../utils/storage'
 
 type S = components['schemas']
 const router = useRouter()
@@ -278,7 +279,8 @@ async function go(r: S['RoomInfo']) {
   const { createPlaza } = await import('../../components/plaza/PlazaScene')
   // 처음 세 번은 누를 수 있는 것 위에 화살표를 띄우고, 할 수 있는 일을 차례로 말해 준다 (11/14)
   let visits = 0
-  try { visits = Number(localStorage.getItem('plazaVisits') || 0); localStorage.setItem('plazaVisits', String(visits + 1)) } catch { /* 이번만 */ }
+  visits = Number(local.get(LS.PLAZA_VISITS) || 0)
+  local.set(LS.PLAZA_VISITS, String(visits + 1)) // 못 남기면 이번만
   const coach = visits < 3
   game = createPlaza(stage.value!, data, {
     coach,

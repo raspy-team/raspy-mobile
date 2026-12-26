@@ -25,7 +25,7 @@ import { reporterIsHeadline } from './story/headline'
 
 const props = defineProps({ story: { type: Object, default: null } })
 const beat = computed(() => props.story?.beats?.[0])
-// 기자 줄이 이야기 줄과 같은 사실을 말할 때만 제목으로 올린다 (story/headline.js)
+// 기자 줄이 이야기 줄과 같은 사실을 말할 때만 제목으로 올린다 (story/headline.ts)
 const headline = computed(() => (reporterIsHeadline(props.story) ? props.story.aiSummary : ''))
 // 꼭지 이름: 이 소식이 무슨 소식인가 (서버 feed_story의 이야깃거리 종류)
 const KICKER = {

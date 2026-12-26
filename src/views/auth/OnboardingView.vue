@@ -142,6 +142,7 @@ import { why } from '../../utils/why'
 import { containsProfanity } from '../../utils/profanity'
 import { takeReturnTo } from '../../utils/authRedirect'
 import { markOnboarded } from '../../router/onboardingGuard'
+import { session, SS, clearToken } from '../../utils/storage'
 
 const NICKNAME_MAX = 10
 const USERNAME_PATTERN = /^[a-z0-9_]{1,12}$/
@@ -223,7 +224,7 @@ async function submitProfile() {
 }
 
 function otherAccount() {
-  try { localStorage.removeItem('raspy_access_token2') } catch { /* 없음 */ }
+  clearToken()
   window.location.replace('/init')
 }
 
@@ -250,7 +251,7 @@ async function load() {
     if (!username.value || username.value.startsWith('u_')) {
       let signupId = ''
       try {
-        signupId = (sessionStorage.getItem('signup_id') || '').toLowerCase()
+        signupId = (session.get(SS.SIGNUP_ID) || '').toLowerCase()
       } catch {
         // 저장소를 못 쓰면 빈칸으로 둔다
       }

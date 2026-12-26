@@ -21,7 +21,9 @@
 cp .env.example .env.local   # 처음 한 번. 키는 비워도 실행된다
 npm ci
 npm run serve:dev            # http://localhost:8081, 백엔드는 http://localhost:8080
-npm run build                # API 주소 검사 → 타입 검사 → 운영 빌드
+npm run build                # API 주소 검사 → lint → 타입 검사 → 시험 → 운영 빌드
+npm run lint                 # eslint 9 (eslint.config.js). .vue·.ts·.js 모두
+npm test                     # 자동 시험 (vitest, src/**/*.test.ts). 몇 초
 npm run api:sync             # 로컬 백엔드에서 API 문서·타입을 다시 받는다 (API가 바뀌면)
 npm run check:names          # JS 화면(타입 검사를 안 받는 파일)에서 정의 안 한 이름을 찾는다. 1분쯤. 빌드에는 없다
 ```

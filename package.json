@@ -6,14 +6,16 @@
     "serve": "vite",
     "serve:dev": "cross-env VUE_APP_ENV=dev vite",
     "serve:prod": "cross-env VUE_APP_ENV=prod vite",
-    "build": "node scripts/check-api.mjs && eslint src && vue-tsc --noEmit && cross-env VUE_APP_ENV=prod vite build && node scripts/build-legal.mjs",
+    "build": "node scripts/check-api.mjs && eslint src && vue-tsc --noEmit && vitest run && cross-env VUE_APP_ENV=prod vite build && node scripts/build-legal.mjs",
     "build:dev": "cross-env VUE_APP_ENV=dev vite build",
     "preview": "vite preview --port 8081",
     "typecheck": "vue-tsc --noEmit",
     "lint": "eslint src",
     "api:check": "node scripts/check-api.mjs",
     "check:names": "node scripts/check-names.mjs",
-    "api:sync": "node scripts/sync-api.mjs"
+    "api:sync": "node scripts/sync-api.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.0",

@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { landDetour } from '../utils/backNav'
+import { session, SS } from '../utils/storage'
 
 // 첫 화면(경기 목록)만 바로 싣고, 나머지 화면은 들어갈 때 받는다
 
@@ -198,15 +199,15 @@ router.onError((error, to) => {
     useToast().showToast('인터넷 연결을 확인해 주세요')
     return
   }
-  const key = `chunk_reload_${to.fullPath}`
+  const key = SS.chunkReload(to.fullPath)
   try {
     // 한 번 새로 열었는데도 안 되면 되풀이하지 않는다. 대신 말없이 멈추지 않게 알린다 (목적 판정 11/11 부분 1)
-    if (sessionStorage.getItem(key)) {
+    if (session.get(key)) {
       useToast().showToast('화면을 불러오지 못했어요. 다시 눌러 주세요')
-      sessionStorage.removeItem(key)
+      session.remove(key)
       return
     }
-    sessionStorage.setItem(key, '1')
+    session.set(key, '1')
   } catch {
     return
   }
@@ -216,7 +217,7 @@ router.onError((error, to) => {
 // 제대로 열렸으면 표시를 지운다. 탭을 켜 둔 사이 배포가 또 있어도 다시 한 번 새로 열 수 있게 (리뷰 D)
 router.afterEach((to) => {
   try {
-    sessionStorage.removeItem(`chunk_reload_${to.fullPath}`)
+    session.remove(SS.chunkReload(to.fullPath))
   } catch {
     // 저장소를 못 쓰면 그대로
   }

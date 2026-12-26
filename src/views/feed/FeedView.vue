@@ -159,6 +159,7 @@ import { useRoute, useRouter } from 'vue-router'
 import api from '../../api/api'
 import FeedCard from '../../components/feed/FeedCard.vue'
 import AppDuelFeedCard from '../../components/feed/AppDuelFeedCard.vue'
+import { local, LS } from '../../utils/storage'
 // 공유 시트(스토리 그림 찍기 포함, 압축 100KB 넘음)는 처음 열 때 받는다. 화면을 열 때마다 받아 첫 화면을 늦췄다 (11/11 몸과 시간)
 const ShareSheet = defineAsyncComponent(() => import('../../components/feed/story/ShareSheet.vue'))
 import InboxButtons from '../../components/inbox/InboxButtons.vue'
@@ -190,9 +191,9 @@ const userId = route.query.userId ? Number(route.query.userId) : null
 const focusId = route.query.gameId || null
 const userName = ref('')
 // 주소에 탭이 없으면 마지막으로 본 탭 (열 때마다 '동네'로 돌아가 다시 골랐다, 11/11 쌓이는 피로 전수표)
-const lastTab = (() => { try { return localStorage.getItem('feed_tab') } catch { return null } })()
+const lastTab = local.get(LS.FEED_TAB)
 const tab = ref(['friends', 'all'].includes(route.query.tab) ? route.query.tab : ['near', 'friends', 'all'].includes(lastTab) ? lastTab : 'near')
-watch(tab, (t) => { try { localStorage.setItem('feed_tab', t) } catch { /* 못 남기면 다음에 '동네'부터 */ } })
+watch(tab, (t) => local.set(LS.FEED_TAB, t)) // 못 남기면 다음에 '동네'부터
 const posts = ref([])
 const page = ref(0)
 // 첫 장이 매긴 기준 시각. 다음 장도 같은 기준으로 받아야 순서가 흔들리지 않는다

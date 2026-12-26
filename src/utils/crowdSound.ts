@@ -1,15 +1,16 @@
 // 코트의 스피커 (관중, 11/3 세션 2. docs/live-spectator-review.md A): 관중이 보낸 박수·응원을 점수판 휴대폰이 짧은 소리로 낸다.
 // 야마하 Remote Cheerer(J리그 2020)의 동네판. 파일 없이 잡음을 잘라 박수 소리를 만든다. 끄면 localStorage에 남긴다
-const KEY = 'live.crowdSound'
+import { local, LS } from './storage'
+const KEY = LS.CROWD_SOUND
 let ctx: AudioContext | null = null
 let last = 0
 
 export function crowdSoundOn(): boolean {
-  try { return localStorage.getItem(KEY) !== 'off' } catch { return true }
+  return local.get(KEY) !== 'off'
 }
 
 export function setCrowdSound(on: boolean) {
-  try { localStorage.setItem(KEY, on ? 'on' : 'off') } catch { /* 저장 못 해도 이번엔 따른다 */ }
+  local.set(KEY, on ? 'on' : 'off') // 저장 못 해도 이번엔 따른다
 }
 
 /** 박수 한 번 (claps번 겹쳐 친다). 너무 잦으면 0.25초에 한 번만 */

@@ -134,6 +134,7 @@ import { UiButton, UiCard, UiSheet } from '../components/ui'
 import { peekReturnTo } from '../utils/authRedirect'
 import { isAndroidApp, isIosApp, isCapacitorApp, nativeGoogleLogin, nativeAppleLogin, nativeKakaoLogin, hasNativeKakao, inAppBrowser, isAndroidUa, openInExternalBrowser } from '../utils/nativeBridge'
 import { trackEvent, handoffCode } from '../utils/visit'
+import { local, LS, getToken } from '../utils/storage'
 
 const router = useRouter()
 const route = useRoute()
@@ -162,7 +163,7 @@ const LOGIN_ERRORS = {
 const nativeError = ref('')
 const loginError = computed(() => nativeError.value || LOGIN_ERRORS[route.query.loginError] || (route.query.loginError ? LOGIN_ERRORS.failed : ''))
 
-if (localStorage.getItem('raspy_access_token2')) router.replace('/')
+if (getToken()) router.replace('/')
 
 // 링크로 왔으면 그 링크가 무엇인지 (/api/landing, 로그인 전). 모르는 주소면 비어 있다
 const landing = ref(null)
@@ -170,7 +171,7 @@ const fromGuest = route.query.from === 'guest'
 // 방금 손님 판 결과 한 줄 ("방금 임기응변 6등급"). 임기응변은 결과를 2시간 남겨 둔다(GuestPlayView)
 const guestLine = (() => {
   try {
-    const last = JSON.parse(localStorage.getItem('improv_last_result') || 'null')
+    const last = JSON.parse(local.get(LS.IMPROV_LAST_RESULT) || 'null')
     const grade = last?.result?.feedback?.match(/(\d)등급/)?.[1]
     // 방금 그 판에서 넘어온 사람에게만 (11/14: 두 시간 안에 임기응변을 했으면 다른 링크로 와도 이 카드가 받은 링크를 가렸다)
     if (grade && fromGuest && Date.now() - (last.at ?? 0) < 2 * 3600_000) return `방금 임기응변 ${grade}등급`
@@ -187,7 +188,7 @@ const guestNext = (() => {
   if (!guestLine) return ''
   if (returnTo?.startsWith('/settings/organizations')) return '가입하면 바로 학교를 골라 참전해요'
   try {
-    if (JSON.parse(localStorage.getItem('improv_last_result') || 'null')?.result?.versus) return '가입하면 누가 이겼는지 바로 보여요'
+    if (JSON.parse(local.get(LS.IMPROV_LAST_RESULT) || 'null')?.result?.versus) return '가입하면 누가 이겼는지 바로 보여요'
   } catch { /* 없으면 등급 한 줄만 */ }
   return ''
 })()
@@ -235,7 +236,7 @@ function tapId() {
 
 function loginWith(provider) {
   // 이 브라우저에서 로그인을 시작했다는 표시. 돌아오는 화면(OauthCallBack)이 주소의 토큰을 믿을지 정할 때 쓴다 (11/17)
-  try { localStorage.setItem('login_started', String(Date.now())) } catch { /* 못 남겨도 로그인은 된다 */ }
+  local.set(LS.LOGIN_STARTED, String(Date.now())) // 못 남겨도 로그인은 된다
   pending.value = provider
   trackEvent(`tap_${provider}`, tapPlace)
   if (provider === 'apple' && isIosApp && isCapacitorApp) {

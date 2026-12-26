@@ -4,6 +4,7 @@
 import api from '../api/api'
 import { getMyId } from './me'
 import { useToast } from '../composables/useToast'
+import { local, LS } from './storage'
 
 /** 해낸 일 하나 (서버 /api/plaza/unlocks) */
 type Unlock = { goal: string; doneLabel: string; items?: number }
@@ -18,10 +19,9 @@ export async function checkUnlocks() {
     if (!me) return
     const { data } = await api.get<Unlock[]>('/api/plaza/unlocks', { quiet: true })
     const now = (data || []).map((u) => u.goal)
-    const key = `unlock_seen_${me}`
-    let seen: unknown = null
-    try { seen = JSON.parse(localStorage.getItem(key) || 'null') } catch { seen = null }
-    try { localStorage.setItem(key, JSON.stringify(now)) } catch { /* 다음에 다시 알릴 뿐 */ }
+    const key = LS.unlockSeen(me)
+    const seen = local.getJSON<unknown>(key, null)
+    local.set(key, JSON.stringify(now)) // 못 남기면 다음에 다시 알릴 뿐
     if (!Array.isArray(seen)) return
     const seenGoals: string[] = seen
     const fresh = (data || []).filter((u) => !seenGoals.includes(u.goal))

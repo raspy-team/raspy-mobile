@@ -3,6 +3,7 @@
 // - 아이폰 앱(웹뷰): 앱에 'haptic' 신호 (앱이 UIImpactFeedbackGenerator로 낸다)
 // - 아이폰 사파리: vibrate가 없다. iOS 18부터 '스위치' 입력(<input switch>)을 누르면 시스템 햅틱이 나서, 숨긴 스위치를 대신 눌러 준다
 import { isIosApp } from './nativeBridge'
+import { local, LS } from './storage'
 
 export type HapticKind = 'tap' | 'select' | 'light' | 'success' | 'alert' | 'error'
 
@@ -39,7 +40,7 @@ const isIosWeb = !isIosApp && /iphone|ipad|ipod/i.test(navigator.userAgent)
 export function haptic(kind: HapticKind | string = 'tap') {
   try {
     // 설정에서 진동을 껐으면 어디서 불러도 울리지 않는다: 게임 화면 여럿이 feel()을 거치지 않고 바로 불러 스위치를 꺼도 울렸다 (quality-rules U-3)
-    if (localStorage.getItem('match_haptics') === 'off') return
+    if (local.get(LS.HAPTICS) === 'off') return
     if (isIosApp) return window.webkit?.messageHandlers?.iosBridge?.postMessage({ action: 'haptic', style: IOS_STYLE[kind as HapticKind] ?? 'light' })
     if (navigator.vibrate) return navigator.vibrate(PATTERNS[kind as HapticKind] ?? PATTERNS.tap)
     if (isIosWeb) iosWebHaptic()

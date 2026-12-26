@@ -58,6 +58,7 @@ import { getMyId } from '@/utils/me'
 import { usePullToRefresh } from '@/composables/usePullToRefresh'
 import { UiButton, UiChip, UiEmptyState, UiPullIndicator, UiSkeleton, UiTopBar } from '../../components/ui'
 import OpenGameCard from '../../components/game/OpenGameCard.vue'
+import { session, SS } from '../../utils/storage'
 
 type Game = components['schemas']['GameSummaryResponse']
 const router = useRouter()
@@ -72,10 +73,10 @@ const SORTS = [
   { key: 'new', label: '새로 올라온 순' },
 ] as const
 // 고른 순서·종목은 이 화면을 떠났다 와도 그대로다 (경기 하나를 보고 뒤로 오면 '가까운 순·모든 종목'으로 돌아가 다시 골라야 했다)
-const kept = (() => { try { return JSON.parse(sessionStorage.getItem('open_games_filter') || '{}') } catch { return {} } })()
+const kept = session.getJSON<Record<string, any>>(SS.OPEN_GAMES_FILTER, {}) ?? {}
 const sort = ref<(typeof SORTS)[number]['key']>(SORTS.some((s) => s.key === kept.sort) ? kept.sort : 'near')
 const kind = ref<string>(typeof kept.kind === 'string' ? kept.kind : '')
-watch([sort, kind], () => { try { sessionStorage.setItem('open_games_filter', JSON.stringify({ sort: sort.value, kind: kind.value })) } catch { /* 못 남기면 다음에 처음부터 */ } })
+watch([sort, kind], () => session.setJSON(SS.OPEN_GAMES_FILTER, { sort: sort.value, kind: kind.value })) // 못 남기면 다음에 처음부터
 const kindOf = (g: Game) => g.rule?.ruleTitle || '' // 종목 = 규칙 이름 (러닝·탁구…). 분류(실내·실외)는 고르는 말이 아니다
 const kinds = computed(() => [...new Set(games.value.map(kindOf).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko')))
 

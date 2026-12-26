@@ -63,6 +63,7 @@ import ActiveGameBanner from './components/game/ActiveGameBanner.vue'
 import { useActiveGamePolling } from './composables/useActiveGamePolling'
 import { serverDown, offline } from './stores/server'
 import { registerFcmToken, setupPushListeners } from './utils/nativeBridge'
+import { local, LS, getToken, clearToken } from './utils/storage'
 
 const route = useRoute()
 // 키보드가 올라와 있는 동안, 화면 틀의 아래 끝에서 보이는 화면의 아래 끝까지를 --kb-inset에 적는다 (아래 고정 버튼 줄 .bottom-bar가 쓴다)
@@ -124,16 +125,16 @@ const dismissActiveGame = activeGamePolling.dismissActiveGame
 // 하루에 한 번만 daily-first API 호출
 const checkAndSendDailyFirst = async () => {
   try {
-    const token = localStorage.getItem('raspy_access_token2')
+    const token = getToken()
     if (!token) return
 
     const today = new Date().toISOString().split('T')[0] // YYYY-MM-DD 형식
-    const lastCallDate = localStorage.getItem('daily_first_last_call')
+    const lastCallDate = local.get(LS.DAILY_FIRST_LAST_CALL)
 
     if (lastCallDate !== today) {
       // 오늘 아직 호출하지 않았으면 호출
       await api.post('/api/access/daily-first')
-      localStorage.setItem('daily_first_last_call', today)
+      local.set(LS.DAILY_FIRST_LAST_CALL, today)
     }
   } catch (error) {
     console.error('Failed to send daily-first:', error)
@@ -143,13 +144,13 @@ const checkAndSendDailyFirst = async () => {
 onMounted(() => {
 
   // 2025-11-05 이전 토큰을 한 번 지운다. 화면은 옮기지 않는다 (처음 온 사람이 연 링크를 지키려고)
-  if (localStorage.getItem('251105match') != 1) {
-    localStorage.removeItem('raspy_access_token2')
-    localStorage.setItem('251105match', 1)
+  if (local.get(LS.TOKEN_RESET_251105) !== '1') {
+    clearToken()
+    local.set(LS.TOKEN_RESET_251105, '1')
   }
 
   try {
-    const token = localStorage.getItem('raspy_access_token2')
+    const token = getToken()
 
     // 로그인된 사용자면 게임 폴링 시작
     if (token) {
@@ -180,8 +181,8 @@ watch(() => showActiveBanner.value && !!activeGame.value, (on) => document.docum
 // 로그인한 사람에게만: 에타에서 가입 없이 한 판 하러 온 사람은 이 화면들에 갈 일이 없는데 조각 서른 개를 더 받았다.
 // 첫 방문 하나에 우리 도메인 요청이 44개였고, Vercel 무료 요금제는 한 달 100만 요청까지다(넘으면 30일 멈춘다) (11/17)
 onMounted(() => {
-  let signedIn = false
-  try { signedIn = !!localStorage.getItem('raspy_access_token2') } catch { /* 저장이 막힌 브라우저: 미리 받지 않는다 */ }
+  // 저장이 막힌 브라우저면 null: 미리 받지 않는다
+  const signedIn = !!getToken()
   if (!signedIn) return
   const warm = () => {
     import('./views/play/AppGameView.vue'); import('./views/play/GameCatalogView.vue'); import('./views/game/GameView.vue')

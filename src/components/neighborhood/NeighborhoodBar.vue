@@ -32,11 +32,12 @@
 <script setup lang="ts">
 // 경기 목록 위 동네 줄: 지금 동네 이름(눌러서 바꾸기) 또는 인증 권하기. 동네를 바꾸면 changed를 보내 목록을 다시 부른다
 import { ref, computed, onMounted } from 'vue'
+import { local, LS } from '../../utils/storage'
 // 동네 인증 권유를 본 횟수 (세 번까지)
 const nudgeLeft = (() => {
   try {
-    const n = Number(localStorage.getItem('nudge_neighborhood') || 0)
-    localStorage.setItem('nudge_neighborhood', String(n + 1))
+    const n = Number(local.get(LS.NUDGE_NEIGHBORHOOD) || 0)
+    local.set(LS.NUDGE_NEIGHBORHOOD, String(n + 1))
     return n < 3
   } catch { return true }
 })()

@@ -1,6 +1,7 @@
 // iOS·안드로이드 앱(웹뷰) 쪽으로 보내는 신호
 import { Capacitor, registerPlugin } from '@capacitor/core'
 import { API_BASE_URL } from '../config/server'
+import { local, LS } from './storage'
 
 const ua = navigator.userAgent.toLowerCase()
 export const isIosApp = ua.includes('raspy-ios')
@@ -53,10 +54,10 @@ export function registerFcmToken(jwt: string, ask = false) {
 
 // Capacitor 앱의 푸시 (11/5): 권한을 묻고 FCM 토큰을 받아 서버(/api/push/register)에 등록한다.
 // 받은 토큰은 기억해 두어 로그아웃 때 이 기기 것만 지운다 (SettingView). 서버는 그대로
-const PUSH_TOKEN_KEY = 'raspy_push_token'
+const PUSH_TOKEN_KEY = LS.PUSH_TOKEN
 export function pushToken() {
   try {
-    return localStorage.getItem(PUSH_TOKEN_KEY)
+    return local.get(PUSH_TOKEN_KEY)
   } catch {
     return null
   }
@@ -74,7 +75,7 @@ export async function setupPushListeners() {
     const { PushNotifications } = await import('@capacitor/push-notifications')
     await PushNotifications.addListener('registration', async ({ value }) => {
       try {
-        localStorage.setItem(PUSH_TOKEN_KEY, value)
+        local.set(PUSH_TOKEN_KEY, value)
       } catch {
         // 기억하지 못해도 등록은 한다
       }
@@ -132,7 +133,7 @@ async function openInApp(path: string) {
  * 시스템 창을 바로 띄우지 않고 앱 안에서 이유를 먼저 묻는다 (11/13 실제 기기 한 바퀴: "왜 알림을 달라는 거지?").
  * '나중에'면 사흘 동안 다시 묻지 않는다
  */
-const PUSH_LATER_KEY = 'push_ask_later_until'
+const PUSH_LATER_KEY = LS.PUSH_ASK_LATER_UNTIL
 // direct: 설정의 '휴대폰 알림 켜기'처럼 사람이 직접 켜려고 누른 때. 앱 안 물음과 '나중에' 사흘을 건너뛰고 바로 시스템 창을 띄운다
 // (11/14: 사흘 안에는 아무 일도 안 하면서 화면은 "켰어요"라고 했다)
 export async function askPushPermission(reason = '상대가 답하거나 결과가 나오면 바로 알려 드려요', direct = false) {
@@ -142,11 +143,11 @@ export async function askPushPermission(reason = '상대가 답하거나 결과�
     const { PushNotifications } = await import('@capacitor/push-notifications')
     const perm = await PushNotifications.checkPermissions()
     if (perm.receive !== 'prompt' && perm.receive !== 'prompt-with-rationale') return registerCapacitorPush(false)
-    if (Number(localStorage.getItem(PUSH_LATER_KEY) || 0) > Date.now()) return
+    if (Number(local.get(PUSH_LATER_KEY) || 0) > Date.now()) return
     const { confirmDialog } = await import('../composables/useConfirm')
     const yes = await confirmDialog({ title: '알림을 받을까요?', message: reason, confirmText: '알림 받기', cancelText: '나중에' })
     if (!yes) {
-      try { localStorage.setItem(PUSH_LATER_KEY, String(Date.now() + 3 * 24 * 3600 * 1000)) } catch { /* 다음에 또 물을 뿐 */ }
+      local.set(PUSH_LATER_KEY, String(Date.now() + 3 * 24 * 3600 * 1000)) // 못 남기면 다음에 또 물을 뿐
       return
     }
   } catch { /* 플러그인을 못 불러도 아래에서 그대로 */ }

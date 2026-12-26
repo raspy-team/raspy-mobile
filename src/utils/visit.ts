@@ -7,19 +7,20 @@ import api from '../api/api'
 import { peekReturnTo, rememberReturnTo } from './authRedirect'
 import { isStandalone } from './install'
 import { useToast } from '../composables/useToast'
+import { local, LS, getToken } from './storage'
 
-const ID_KEY = 'visitor_id'
-const SENT_KEY = 'visit_sent' // '날짜|로그인했는지'
+const ID_KEY = LS.VISITOR_ID
+const SENT_KEY = LS.VISIT_SENT // '날짜|로그인했는지'
 
 // 첫 화면 주소는 라우터가 바꾸기 전에 잡아 둔다
 const landing = new URL(window.location.href)
 
 function visitorId() {
   try {
-    let id = localStorage.getItem(ID_KEY)
+    let id = local.get(ID_KEY)
     if (!id) {
       id = crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 14)}`
-      localStorage.setItem(ID_KEY, id)
+      local.set(ID_KEY, id)
     }
     return id
   } catch {
@@ -33,9 +34,9 @@ export async function trackVisit() {
   const id = visitorId()
   if (!id) return
   const today = new Date().toLocaleDateString('sv') // YYYY-MM-DD (현지 날짜)
-  const loggedIn = !!localStorage.getItem('raspy_access_token2')
+  const loggedIn = !!getToken()
   const mark = `${today}|${loggedIn ? 1 : 0}`
-  const sent = localStorage.getItem(SENT_KEY)
+  const sent = local.get(SENT_KEY)
   // 오늘 이미 남겼으면 끝. 단, 로그인 전에 남긴 뒤 로그인했으면 한 번 더
   if (sent === mark || (sent === `${today}|1` && !loggedIn)) return
 
@@ -58,7 +59,7 @@ export async function trackVisit() {
       // 측정이 실패했다고 '서버에 연결하지 못했어요' 띠를 띄우지 않는다: 서버가 바쁠 때 들어온 사람의 첫 화면에 그 띠부터 떴다 (11/17)
       quiet: true,
     })
-    localStorage.setItem(SENT_KEY, mark)
+    local.set(SENT_KEY, mark)
   } catch {
     // 측정이 실패해도 앱 사용은 막지 않는다. 다음에 열 때 다시 보낸다
   }
@@ -85,17 +86,17 @@ export function trackEvent(event: 'tap_kakao' | 'tap_google' | 'tap_apple' | 'ta
   POST('/api/track/event', { body: { visitorId: id, event, place }, quiet: true }).catch(() => {})
 }
 
-const GUEST_KEY = 'guest_played' // 가입 전에 한 판 했다 (로그인하면 기록으로 옮긴다)
-const PARTNER_KEY = 'partner_registered' // 가입 전에 상대 구하기를 등록했다 (로그인하면 계정에 붙인다)
+const GUEST_KEY = LS.GUEST_PLAYED // 가입 전에 한 판 했다 (로그인하면 기록으로 옮긴다)
+const PARTNER_KEY = LS.PARTNER_REGISTERED // 가입 전에 상대 구하기를 등록했다 (로그인하면 계정에 붙인다)
 
-const PARTNER_INFO_KEY = 'partner_info' // 무엇을 등록했나: 다시 오면 '등록했어요'부터, 가입 뒤 온보딩·알림 문구에 쓴다
+const PARTNER_INFO_KEY = LS.PARTNER_INFO // 무엇을 등록했나: 다시 오면 '등록했어요'부터, 가입 뒤 온보딩·알림 문구에 쓴다
 
 export type PartnerInfo = { sport: string; sportLabel: string; dongName: string; timeLabels: string[]; at: number }
 
 export function markPartnerRegistered(info?: Omit<PartnerInfo, 'at'>) {
   try {
-    localStorage.setItem(PARTNER_KEY, '1')
-    if (info) localStorage.setItem(PARTNER_INFO_KEY, JSON.stringify({ ...info, at: Date.now() }))
+    local.set(PARTNER_KEY, '1')
+    if (info) local.set(PARTNER_INFO_KEY, JSON.stringify({ ...info, at: Date.now() }))
   } catch {
     // 못 남기면 붙이지 못할 뿐이다
   }
@@ -104,7 +105,7 @@ export function markPartnerRegistered(info?: Omit<PartnerInfo, 'at'>) {
 /** 이 기기에서 등록한 상대 구하기 (2주가 지나면 잊는다) */
 export function readPartnerInfo(): PartnerInfo | null {
   try {
-    const v = JSON.parse(localStorage.getItem(PARTNER_INFO_KEY) || 'null') as PartnerInfo | null
+    const v = JSON.parse(local.get(PARTNER_INFO_KEY) || 'null') as PartnerInfo | null
     if (!v?.dongName || Date.now() - v.at > 14 * 24 * 3600_000) return null
     return v
   } catch {
@@ -114,7 +115,7 @@ export function readPartnerInfo(): PartnerInfo | null {
 
 export function forgetPartnerInfo() {
   try {
-    localStorage.removeItem(PARTNER_INFO_KEY)
+    local.remove(PARTNER_INFO_KEY)
   } catch {
     // 지우지 못하면 2주 뒤 저절로 잊는다
   }
@@ -122,7 +123,7 @@ export function forgetPartnerInfo() {
 
 export function markGuestPlayed() {
   try {
-    localStorage.setItem(GUEST_KEY, '1')
+    local.set(GUEST_KEY, '1')
   } catch {
     // 못 남기면 옮기지 못할 뿐이다
   }
@@ -133,7 +134,7 @@ let lastClaim: Promise<number> | null = null
 /** 가입하며 친구의 도전장 대결에 붙은 판들 (그 친구와 승패가 났다, 11/13) */
 export let claimedDuels: { gameId: number; key: string; opponent: string; result: string }[] = []
 export function guestClaimResult(): Promise<number> {
-  return lastClaim ?? Promise.resolve(localStorage.getItem(GUEST_KEY) ? -1 : 0)
+  return lastClaim ?? Promise.resolve(local.get(GUEST_KEY) ? -1 : 0)
 }
 
 /** 로그인한 뒤: 이 기기의 가입 전 판을 내 기록으로 옮긴다. 옮긴 수를 돌려준다 (할 게 없으면 0, 실패면 -1) */
@@ -143,26 +144,26 @@ export function claimGuestPlays(): Promise<number> {
 }
 async function claimNow(): Promise<number> {
   const id = visitorId()
-  if (!id || !localStorage.getItem('raspy_access_token2')) return 0
+  if (!id || !getToken()) return 0
   // 상대 구하기 등록(H2)도 함께 붙인다
-  if (localStorage.getItem(PARTNER_KEY)) {
+  if (local.get(PARTNER_KEY)) {
     POST('/api/partner-requests/claim', { body: { visitorId: id } })
       .then(() => {
-        localStorage.removeItem(PARTNER_KEY)
+        local.remove(PARTNER_KEY)
         // 가입하면 등록이 사라진 것처럼 보였다: 붙였다고 한 번 알린다
         const info = readPartnerInfo()
         useToast().showToast(info ? `${info.dongName} ${info.sportLabel} 상대 구하기를 내 계정에 붙였어요. 상대가 생기면 ${NOTICE}` : `상대 구하기를 내 계정에 붙였어요. 상대가 생기면 ${NOTICE}`)
       })
       .catch(() => {})
   }
-  if (!localStorage.getItem(GUEST_KEY)) return 0
+  if (!local.get(GUEST_KEY)) return 0
   try {
     // 첫 설정(닉네임)을 마친 뒤에 옮긴다: 친구의 도전장 판은 옮기는 순간 그 친구에게 결과 알림이 가는데,
     // 그 전엔 이름이 자동 닉네임이라 친구가 '화려한 하마님과의 경기'를 받았다 (11/13). 첫 설정 화면이 끝나면 다시 부른다
     const ob = (await GET('/api/auth/onboarding')).data
     if (!(ob.termsAgreed && ob.onboarded)) return 0
     const { data } = await POST('/api/guest/plays/claim', { body: { visitorId: id } })
-    localStorage.removeItem(GUEST_KEY)
+    local.remove(GUEST_KEY)
     claimedDuels = data.duels ?? []
     return data.claimed
   } catch {
@@ -182,7 +183,7 @@ const fromCup = () => new URL(window.location.href).searchParams.get('from') ===
 /** 넘길 표를 받는다 (가입 전에 한 판 한 기기, 대회에서 가입하러 온 기기만). 못 받으면 빈 글 */
 export async function handoffCode(): Promise<string> {
   try {
-    if (!localStorage.getItem(GUEST_KEY) && !fromCup()) return ''
+    if (!local.get(GUEST_KEY) && !fromCup()) return ''
     const id = visitorId()
     if (!id) return ''
     return (await api.post('/api/guest/plays/handoff', { visitorId: id })).data?.code ?? ''
@@ -200,16 +201,16 @@ export async function adoptHandoff(): Promise<void> {
     url.searchParams.delete('h')
     history.replaceState(history.state, '', url.pathname + url.search + url.hash)
     // 이 브라우저에서 이미 한 판 했으면 그대로 둔다 (남의 표로 내 판을 잃지 않게)
-    if (localStorage.getItem(GUEST_KEY) || localStorage.getItem('raspy_access_token2')) return
+    if (local.get(GUEST_KEY) || getToken()) return
     const id = (await api.post('/api/guest/plays/handoff/take', { code })).data?.visitorId
     if (!id) return
-    localStorage.setItem(ID_KEY, id)
+    local.set(ID_KEY, id)
     // 대회에서 넘어왔으면 옮길 판은 없다: 가입하면 대회로 돌아가 바로 신청된다 (CupView의 signUp과 같은 곳)
     if (url.searchParams.get('from') === 'cup') {
       if (!peekReturnTo()) rememberReturnTo('/cup?join=1')
       return
     }
-    localStorage.setItem(GUEST_KEY, '1')
+    local.set(GUEST_KEY, '1')
     // 가입하면 방금 판이 있는 게임 화면으로 (이 브라우저에는 가던 곳이 적혀 있지 않다)
     if (!peekReturnTo()) rememberReturnTo('/play/improv')
   } catch {

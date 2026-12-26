@@ -8,6 +8,7 @@ import { ref } from 'vue'
 import api from '../api/api'
 import { openUserChannel, refreshOnChange } from '../websocket/userChannel'
 import { checkUnlocks } from '../utils/unlockNotice'
+import { local, LS } from '../utils/storage'
 
 
 type ActiveGame = { gameId: number; [k: string]: any }
@@ -22,9 +23,9 @@ const pendingReviews = ref<PendingReview[]>([])
 const waitingOnMeCount = ref(0)
 const isPolling = ref(false)
 // 사용자가 X로 닫은 경기. 기기에 남긴다: 메모리에만 두면 앱을 다시 켤 때마다 끝내지 않은 경기의 띠가 또 떴다 (11/13 실제 기기 한 바퀴)
-const DISMISSED_KEY = 'active_game_dismissed'
-const dismissedGameIds = ref(new Set<number>((() => { try { return JSON.parse(localStorage.getItem(DISMISSED_KEY) || '[]') } catch { return [] } })()))
-const saveDismissed = () => { try { localStorage.setItem(DISMISSED_KEY, JSON.stringify([...dismissedGameIds.value].slice(-20))) } catch { /* 이번 실행 동안만 닫힌다 */ } }
+const DISMISSED_KEY = LS.ACTIVE_GAME_DISMISSED
+const dismissedGameIds = ref(new Set<number>(local.getJSON<number[]>(DISMISSED_KEY, [])))
+const saveDismissed = () => local.setJSON(DISMISSED_KEY, [...dismissedGameIds.value].slice(-20)) // 못 남기면 이번 실행 동안만 닫힌다
 let stopWatching: (() => void) | null = null
 
 export function useActiveGamePolling() {

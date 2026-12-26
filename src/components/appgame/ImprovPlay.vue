@@ -62,6 +62,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { POST } from '@/api/client'
 import { track } from '@/utils/trackLog'
 import { UiButton, UiInput } from '../ui'
+import { session, SS } from '../../utils/storage'
 
 type Shown = { id: string; slot: string; who: string; context: string; line: string }
 
@@ -110,15 +111,15 @@ let done = false
 
 // 판 중 새로 고침·뒤로 가기에도 쓴 답과 받은 반응을 잃지 않는다 (경로 10 막힘 1). 판마다 따로, 이 탭에만 둔다.
 // 시계(shownAt·startedAt)도 함께 두어, 새로 고침이 시간을 다시 주지 않는다
-const SAVE_KEY = `improv_play_${props.playId}`
+const SAVE_KEY = SS.improvPlay(props.playId)
 function save() {
   try {
-    sessionStorage.setItem(SAVE_KEY, JSON.stringify({ index: index.value, said: said.value, reactions: reactions.value, shownAt, startedAt, draft: text.value }))
+    session.set(SAVE_KEY, JSON.stringify({ index: index.value, said: said.value, reactions: reactions.value, shownAt, startedAt, draft: text.value }))
   } catch { /* 저장이 막힌 브라우저면 예전처럼 처음부터 */ }
 }
 function restore() {
   try {
-    const raw = sessionStorage.getItem(SAVE_KEY)
+    const raw = session.get(SAVE_KEY)
     if (!raw) return
     const s = JSON.parse(raw)
     if (typeof s.index !== 'number' || s.index < 0 || s.index >= situations.value.length) return

@@ -127,6 +127,7 @@ import { stopInbox } from '../stores/inbox'
 import { closeUserChannel } from '../websocket/userChannel'
 import pkg from '../../package.json'
 import { pushToken } from '../utils/nativeBridge'
+import { clearToken } from '../utils/storage'
 
 defineOptions({ name: 'SettingsView' })
 
@@ -153,7 +154,7 @@ const loggingOut = ref(false)
 function leave() {
   stopInbox()
   closeUserChannel()
-  localStorage.removeItem('raspy_access_token2')
+  clearToken()
   router.replace('/init')
 }
 

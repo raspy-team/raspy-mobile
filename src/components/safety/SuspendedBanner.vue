@@ -29,6 +29,7 @@ import { GET } from '../../api/client'
 import { refreshOnChange } from '../../websocket/userChannel'
 import UiIcon from '../ui/UiIcon.vue'
 import { contactMailto } from '../../config/contact'
+import { getToken } from '../../utils/storage'
 
 const message = ref(null)
 const dismissed = ref(false)
@@ -43,7 +44,7 @@ const offlineBan = computed(() => {
 const route = useRoute()
 
 async function load() {
-  if (!localStorage.getItem('raspy_access_token2')) { message.value = null; offlineBanUntil.value = null; return }
+  if (!getToken()) { message.value = null; offlineBanUntil.value = null; return }
   try {
     const { data } = await GET('/api/safety/me')
     message.value = data?.suspendedMessage || null

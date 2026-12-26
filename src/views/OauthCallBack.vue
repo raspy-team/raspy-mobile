@@ -13,6 +13,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { takeReturnTo } from '../utils/authRedirect'
 import { registerFcmToken } from '../utils/nativeBridge'
 import { trackVisit, claimGuestPlays } from '../utils/visit'
+import { local, LS, getToken, setToken } from '../utils/storage'
 
 const route = useRoute()
 const router = useRouter()
@@ -27,14 +28,14 @@ onMounted(() => {
     // 로그인하지 않은 브라우저도 가려 받는다 (11/17 화면 보안 검토): 제 토큰을 넣은 링크를 에타에 올리면, 누른 사람이 그 계정으로
     // 로그인되고 방금 한 손님 판까지 그 계정으로 옮겨졌다. 이 브라우저에서 로그인 버튼을 누른 적이 있거나(30분 안),
     // 옮길 것이 없는 새 브라우저(카카오톡을 거쳐 다른 브라우저로 돌아온 경우)일 때만 받는다
-    const started = Number(localStorage.getItem('login_started') || 0)
+    const started = Number(local.get(LS.LOGIN_STARTED) || 0)
     const fresh = Date.now() - started < 30 * 60_000
-    const hasGuestData = !!localStorage.getItem('guest_played') || !!localStorage.getItem('partner_registered')
-    localStorage.removeItem('login_started')
-    if (!localStorage.getItem('raspy_access_token2') && (fresh || !hasGuestData)) localStorage.setItem('raspy_access_token2', fromUrl)
+    const hasGuestData = !!local.get(LS.GUEST_PLAYED) || !!local.get(LS.PARTNER_REGISTERED)
+    local.remove(LS.LOGIN_STARTED)
+    if (!getToken() && (fresh || !hasGuestData)) setToken(fromUrl)
     window.history.replaceState(null, '', window.location.pathname) // 주소창에서 토큰을 지운다
   }
-  const token = localStorage.getItem('raspy_access_token2')
+  const token = getToken()
   // 주소로 온 토큰을 받지 않았으면 그렇다고 말한다 (말없이 시작 화면으로 돌아가면 로그인이 안 된 까닭을 모른다). 한 번 더 누르면 된다
   if (!token) return router.replace(fromUrl ? '/init?loginError=failed' : '/init')
   registerFcmToken(token)

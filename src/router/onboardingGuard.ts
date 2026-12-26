@@ -5,6 +5,7 @@ import api from '../api/api'
 import { rememberReturnTo } from '../utils/authRedirect'
 import { GUEST_GAMES } from '../utils/guestGames'
 import { tokenAlive } from '../utils/tokenAlive'
+import { local, LS, getToken, clearToken } from '../utils/storage'
 
 // /cup: 기록 대회는 가입 전에도 연습하고 순위를 본다 (12/21). 열린 것은 로그인 전 손님에게만이다(GUEST_OPEN):
 // 로그인한 사람까지 열어 두니, 가입하고 첫 설정(별명 · 약관 동의 · 만 14세 이상)을 건너뛴 채 상금 대회에 신청하고 도전했다 (12/22 시뮬레이터)
@@ -14,13 +15,13 @@ const GUEST_OPEN = ['/cup']
 // 확인한 표시는 그 로그인(토큰)에만 붙인다. 로그아웃이 페이지를 새로 열지 않아, 같은 탭에서 첫 설정을 안 끝낸 아이디로 로그인하면
 // /welcome을 건너뛰었고, 로그아웃한 사람도 열린 주소처럼 지나갔다 (경로 1 리뷰 N12)
 // 확인한 토큰은 기기에도 남긴다: 첫 설정은 한 번 끝나면 되돌아가지 않는데, 앱을 열 때마다 첫 화면이 서버 답(최대 6초)을 기다렸다 (11/11 쌓이는 피로 전수표)
-const KEY = 'onboarded_for'
-let doneFor = (() => { try { return localStorage.getItem(KEY) } catch { return null } })()
-const token = () => localStorage.getItem('raspy_access_token2')
+const KEY = LS.ONBOARDED_FOR
+let doneFor = local.get(KEY)
+const token = () => getToken()
 
 function remember(t: string | null) {
   doneFor = t
-  try { if (t) localStorage.setItem(KEY, t) } catch { /* 다음에 한 번 더 물을 뿐 */ }
+  if (t) local.set(KEY, t) // 못 남기면 다음에 한 번 더 물을 뿐
 }
 
 export function markOnboarded() {
@@ -47,7 +48,7 @@ export function installOnboardingGuard(router: Pick<Router, 'beforeEach'>) {
     // 끝난 토큰도 로그인 전으로 본다 (11/14: 통과시킨 뒤 화면의 첫 요청이 401이 되어 가입 화면으로 튕겼다)
     if (!tokenAlive()) {
       // 끝난 토큰은 지운다: 남겨 두면 시작 화면이 로그인한 사람으로 보고 되돌려 보낸다
-      try { localStorage.removeItem('raspy_access_token2') } catch { /* 다음 요청의 401이 지운다 */ }
+      clearToken() // 못 지우면 다음 요청의 401이 지운다
       return toStart(to)
     }
     try {

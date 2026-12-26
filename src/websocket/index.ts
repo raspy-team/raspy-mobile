@@ -1,6 +1,7 @@
 // 경기방 소켓 (점수·채팅)
 import { Client, type StompSubscription } from '@stomp/stompjs'
 import { WS_URL } from '@/config/server'
+import { getToken } from '../utils/storage'
 
 type RoomId = string | number
 type Cb = () => void
@@ -30,7 +31,7 @@ export const socket = {
     // 방이 바뀌면 기존 소켓과 구독 완전 정리
     this.disconnect({ clearRoomId: false })
     currentRoomId = roomId
-    const token = localStorage.getItem('raspy_access_token2')
+    const token = getToken()
     // 로그인이 풀렸으면 붙지 않는다: 토큰 없이("null") 붙으면 서버가 끊고, 끊길 때마다 2초 뒤 다시 붙어 끝없이 되풀이했다 (11/16)
     if (!token) { currentRoomId = null; return }
 

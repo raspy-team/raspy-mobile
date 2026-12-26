@@ -66,6 +66,7 @@ import { hasNativeInstagram } from '../../../utils/nativeBridge'
 import { kakaoShare, kakaoShareAvailable, warmKakaoShare } from '../../../utils/kakaoShare'
 import { storyLine } from '../../../utils/storyLine'
 import { newShareCode, registerShare } from '../../../utils/shareRef'
+import { local, LS } from '../../../utils/storage'
 
 const props = defineProps<{
   /** 소식의 경기 한 장. null이면 닫힘 */
@@ -99,7 +100,7 @@ const currentFailed = computed(() => !!failed[VARIANTS[active.value].key])
 const saveView = ref('')
 const inAppBrowser = /Instagram|KAKAOTALK|FBAN|FBAV|Line\//i.test(navigator.userAgent)
 const active = ref(0)
-const storyShownBefore = (() => { try { return localStorage.getItem('story_shared') === '1' } catch { return false } })()
+const storyShownBefore = local.get(LS.STORY_SHARED) === '1'
 const current = computed(() => VARIANTS[active.value].key)
 // 앱에서 인스타 스토리는 스티커 그림을 넘긴다 (배경은 고른 디자인의 색). 스티커가 아직 없으면 고른 그림을 그대로 붙인다
 // (스티커를 기다리다 버튼이 끝없이 돌았다, 11/11 아이폰)
@@ -126,7 +127,7 @@ watch(
     registered = false
     fetchLink(my, Number(id))
     // 지난번에 고른 모양으로 연다 (열 때마다 첫 모양으로 돌아가 다시 넘겼다, 11/11 쌓이는 피로 전수표)
-    const last = (() => { try { return Number(localStorage.getItem('share_variant') || 0) } catch { return 0 } })()
+    const last = Number(local.get(LS.SHARE_VARIANT) || 0)
     if (last > 0 && last < VARIANTS.length) nextTick(() => pick(last))
     // 지금 보이는 그림부터 찍는다(버튼이 그 그림만 있으면 된다). 앱에서는 그다음 스티커 (인스타 편집기에 붙일 카드)
     const first = VARIANTS[last > 0 && last < VARIANTS.length ? last : 0]
@@ -195,7 +196,7 @@ function pick(i: number) {
   const item = el?.children[i] as HTMLElement | undefined
   if (el && item) el.scrollTo({ left: item.offsetLeft - (el.clientWidth - item.offsetWidth) / 2, behavior: 'smooth' })
   active.value = i
-  try { localStorage.setItem('share_variant', String(i)) } catch { /* 못 남기면 첫 모양부터 */ }
+  local.set(LS.SHARE_VARIANT, String(i)) // 못 남기면 첫 모양부터
 }
 
 // 서버 주소의 앞(matchapp.me)을 지금 연 곳으로 바꾼다 (미리보기·로컬에서도 같은 곳으로 돌아오게)
@@ -207,7 +208,7 @@ const link = (s: string) => {
 }
 /** 처음 보낼 때 번호를 서버에 남긴다 (시트만 열고 닫으면 남기지 않는다) */
 function markShared() {
-  try { localStorage.setItem('story_shared', '1') } catch { /* 안내가 한 번 더 보일 뿐 */ }
+  local.set(LS.STORY_SHARED, '1') // 못 남기면 안내가 한 번 더 보일 뿐
   if (registered || !shareCode.value) return
   registered = true
   registerShare(shareCode.value, shared.value ? new URL(shared.value.url).pathname : `/m/${props.post?.id ?? ''}`)

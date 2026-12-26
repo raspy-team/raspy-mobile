@@ -5,6 +5,7 @@
 import { ref } from 'vue'
 import { haptic } from './haptics'
 import { playSound } from './sound'
+import { local, LS } from './storage'
 
 export type Feel = 'tap' | 'select' | 'score' | 'success' | 'win' | 'lose' | 'alert' | 'error'
 
@@ -13,15 +14,15 @@ const HAPTIC: Record<Feel, string> = { tap: 'tap', select: 'select', score: 'tap
 
 const read = (key: string) => {
   try {
-    return localStorage.getItem(key) !== 'off'
+    return local.get(key) !== 'off'
   } catch {
     return true
   }
 }
 const write = (key: string, on: boolean) => {
   try {
-    if (on) localStorage.removeItem(key)
-    else localStorage.setItem(key, 'off')
+    if (on) local.remove(key)
+    else local.set(key, 'off')
   } catch {
     // 저장 못 해도 이번에는 적용된다
   }
@@ -43,10 +44,10 @@ export function setHaptics(on: boolean) {
 /** 그 결과를 처음 보는가. 연출(소리·진동·불꽃)은 처음 한 번만이다 (quality-rules G2-4). 기기에 최근 200개를 기억한다 */
 export function firstSight(key: string): boolean {
   try {
-    const seen: string[] = JSON.parse(localStorage.getItem('match_seen') || '[]')
+    const seen: string[] = JSON.parse(local.get(LS.SEEN) || '[]')
     if (seen.includes(key)) return false
     seen.push(key)
-    localStorage.setItem('match_seen', JSON.stringify(seen.slice(-200)))
+    local.set(LS.SEEN, JSON.stringify(seen.slice(-200)))
   } catch {
     // 저장소를 못 쓰면 매번 처음으로 본다
   }

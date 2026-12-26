@@ -4,6 +4,7 @@
 import { reactive, computed } from 'vue'
 import api from '../api/api'
 import { refreshOnChange } from '../websocket/userChannel'
+import { local, LS, getToken } from '../utils/storage'
 
 /** 서버 알림 한 건 (화면이 쓰는 것만 적는다) */
 export type InboxNotification = { id: number; isRead: boolean; createdAt: string; [k: string]: any }
@@ -17,21 +18,21 @@ const state = reactive({
   failed: false,
   // 알림함을 마지막으로 연 때. 종의 점은 그 뒤에 온 안 읽은 알림만 센다 (11/11 쌓이는 피로 전수표: 끝난 알림·주변 소식이
   // 하나라도 남으면 점이 꺼질 날이 없었다). 목록 안의 '안 읽음' 표시는 그대로
-  seenAt: (() => { try { return localStorage.getItem('inbox_seen_at') || '' } catch { return '' } })(),
+  seenAt: local.get(LS.INBOX_SEEN_AT) || '',
 })
 
 /** 알림함을 열었다: 종의 점을 끈다 */
 export function markInboxSeen() {
   const now = new Date().toISOString()
   state.seenAt = now
-  try { localStorage.setItem('inbox_seen_at', now) } catch { /* 못 남기면 다음에 점이 다시 보일 뿐 */ }
+  local.set(LS.INBOX_SEEN_AT, now) // 못 남기면 다음에 점이 다시 보일 뿐
 }
 
 let inflight: Promise<void> | null = null
 // 계정이 바뀌면(로그아웃·탈퇴) 늘어난다: 앞 계정으로 보낸 요청이 늦게 돌아와도 담지 않는다
 let generation = 0
 export function refreshInbox(): Promise<void> {
-  if (!localStorage.getItem('raspy_access_token2')) return Promise.resolve()
+  if (!getToken()) return Promise.resolve()
   if (inflight) return inflight
   const mine = generation
   inflight = Promise.allSettled([

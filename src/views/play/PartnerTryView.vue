@@ -118,12 +118,13 @@ import { UiButton, UiCard, UiInput, UiSection, UiTopBar } from '../../components
 import { claimGuestPlays, getVisitorId, markPartnerRegistered, readPartnerInfo, forgetPartnerInfo } from '@/utils/visit'
 import { track, flush, queryForTrack } from '@/utils/trackLog'
 import { rememberReturnTo } from '@/utils/authRedirect'
+import { getToken } from '../../utils/storage'
 
 type Schemas = components['schemas']
 type DongOption = Schemas['DongOption']
 
 const router = useRouter()
-const loggedIn = !!localStorage.getItem('raspy_access_token2')
+const loggedIn = !!getToken()
 // 앱 안에서 이 화면으로 왔나 (vue-router가 history.state.back에 적는다)
 const hasHistory = !!window.history.state?.back
 if (loggedIn) track('partner_open_loggedin')

@@ -121,6 +121,7 @@
 
 <script setup>
 import { useSettled } from '@/stores/net'
+import { local, LS } from '../../utils/storage'
 const settled = useSettled()
 // 홈: 앱 게임을 한 사람은 '내 판'이 먼저, 동네 경기만 하는 사람은 동네 경기 목록 (목적 판정 11/11 4번)
 import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
@@ -156,8 +157,8 @@ const HOME_GAMES = 5 // 홈에는 몇 개만, 나머지는 '모두 보기'
 const duels = ref([])
 
 // 동네 경기를 펼쳤는지 기억한다 (올 때마다 접혀 다시 눌렀다, 11/11 쌓이는 피로 전수표)
-const showLocal = ref((() => { try { return localStorage.getItem('home_show_local') === '1' } catch { return false } })())
-watch(showLocal, (v) => { try { localStorage.setItem('home_show_local', v ? '1' : '0') } catch { /* 다음에 접혀 있을 뿐 */ } })
+const showLocal = ref(local.get(LS.HOME_SHOW_LOCAL) === '1')
+watch(showLocal, (v) => local.set(LS.HOME_SHOW_LOCAL, v ? '1' : '0')) // 못 남기면 다음에 접혀 있을 뿐
 
 const route = useRoute()
 // 동네를 안 고른 사람에게 전국 경기를 '동네 경기'라고 불렀다 (11/13 실제 기기 한 바퀴)

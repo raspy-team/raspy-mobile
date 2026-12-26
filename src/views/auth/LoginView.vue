@@ -66,6 +66,7 @@ import { takeReturnTo } from '../../utils/authRedirect'
 import { registerFcmToken } from '../../utils/nativeBridge'
 import { trackVisit, claimGuestPlays } from '../../utils/visit'
 import { CONTACT_EMAIL, contactMailto } from '../../config/contact'
+import { session, SS, setToken } from '../../utils/storage'
 
 const router = useRouter()
 const route = useRoute()
@@ -121,7 +122,7 @@ async function submit() {
       }
       // 첫 설정의 '아이디' 칸에 다시 묻지 않고 채워 둔다 (OnboardingView)
       try {
-        sessionStorage.setItem('signup_id', id)
+        session.set(SS.SIGNUP_ID, id)
       } catch {
         // 저장소를 못 쓰면 첫 설정에서 다시 적으면 된다
       }
@@ -141,7 +142,7 @@ async function submit() {
       submitError.value = tooMany ? '로그인 시도가 너무 많아요. 15분 뒤 다시 해 주세요' : noAnswer ? '연결이 끊겼어요. 다시 해 주세요' : '아이디나 비밀번호가 맞지 않아요'
       return
     }
-    localStorage.setItem('raspy_access_token2', token)
+    setToken(token)
     registerFcmToken(token)
     trackVisit() // 로그인 전에 남긴 방문에 이 사람을 붙인다
     claimGuestPlays() // 가입 전 한 판을 내 기록으로

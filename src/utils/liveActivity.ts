@@ -4,6 +4,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core'
 import { API_BASE_URL } from '../config/server'
 import { isCapacitorApp, pushToken } from './nativeBridge'
+import { getToken } from './storage'
 
 const MatchLiveActivity = registerPlugin<any>('MatchLiveActivity')
 
@@ -37,7 +38,7 @@ export function liveSync(game: LiveScoreGame, state: LiveScoreState) {
   started = game.gameId
   let token = ''
   try {
-    token = localStorage.getItem('raspy_access_token2') || ''
+    token = getToken() || ''
   } catch {
     // 저장소를 못 읽으면 잠금화면 버튼만 안 된다
   }

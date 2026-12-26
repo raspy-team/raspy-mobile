@@ -195,6 +195,7 @@ import { shareLink } from '../../utils/share'
 import { useToast } from '../../composables/useToast'
 import ShareResultButton from '../../components/share/ShareResultButton.vue'
 import { UiButton, UiCard, UiEmptyState, UiIcon, UiInput, UiSkeleton, UiSpinner, UiTopBar } from '../../components/ui'
+import { local, LS } from '../../utils/storage'
 
 type State = components['schemas']['RealtimeState']
 
@@ -267,12 +268,12 @@ const turnLine = computed(() => {
 const longLobby = computed(() => (state.value?.lobbySeconds ?? 30) > 120)
 
 // 어떻게 하나요: 이 기기에서 이 게임을 처음 보면 펼쳐 두고, 한 번 본 뒤로는 접어 둔다 (브라우저에만 남는 편의 기록)
-const HOWTO_SEEN = 'match_howto_seen'
+const HOWTO_SEEN = LS.HOWTO_SEEN
 function seenHowTo(): string[] {
-  try { return JSON.parse(localStorage.getItem(HOWTO_SEEN) || '[]') } catch { return [] }
+  return local.getJSON<string[]>(HOWTO_SEEN, [])
 }
 function markHowToSeen() {
-  try { localStorage.setItem(HOWTO_SEEN, JSON.stringify([...new Set([...seenHowTo(), key.value])])) } catch { /* 저장이 막혀도 화면은 그대로 */ }
+  local.set(HOWTO_SEEN, JSON.stringify([...new Set([...seenHowTo(), key.value])])) // 저장이 막혀도 화면은 그대로
 }
 // 이번에는 펼쳐 보여 주고, 다음부터 접히게 바로 적어 둔다
 const howToOpen = ref(!seenHowTo().includes(String(route.params.key)))

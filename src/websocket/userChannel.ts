@@ -4,6 +4,7 @@ import { Client, type StompSubscription } from '@stomp/stompjs'
 import { WS_URL } from '@/config/server'
 import { getMyId } from '@/utils/me'
 import { forgetResponses } from '../api/api'
+import { getToken } from '../utils/storage'
 
 /** 내 채널 신호: 서버가 보내는 { type, gameId ... }, 다시 붙었을 때 { type: 'RECONNECTED' } */
 export type UserEvent = { type: string; gameId?: number; [k: string]: unknown }
@@ -17,7 +18,7 @@ const topics = new Map<string, Topic>() // destination → { cb, sub, headers }
 
 let guestClient = false
 export async function openUserChannel() {
-  const token = localStorage.getItem('raspy_access_token2')
+  const token = getToken()
   // 손님 연결로 중계를 보다가 로그인했으면 내 채널로 다시 붙는다
   if (client && guestClient && token) closeUserChannel()
   if (client) return

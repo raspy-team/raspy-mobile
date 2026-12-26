@@ -122,23 +122,12 @@
 <script setup>
 import { useSettled } from '@/stores/net'
 const settled = useSettled()
-import { josa } from '@/utils/format'
 // 홈: 앱 게임을 한 사람은 '내 판'이 먼저, 동네 경기만 하는 사람은 동네 경기 목록 (목적 판정 11/11 4번)
-import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
+import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import api from '../../api/api'
 import { getMyId } from '@/utils/me'
 
-// 최근 2주 안에 낸 앱 게임 (AppGameView가 판을 낼 때 남긴다). 같은 폰에서 계정을 바꾸면 앞 사람 것이 떴다:
-// 남긴 사람(uid)이 있으면 지금 계정과 맞을 때만 (경로 4 리뷰 G4)
-const savedLast = (() => {
-  try {
-    const v = JSON.parse(localStorage.getItem('last_app_game') || 'null')
-    return v?.key && Date.now() - v.at < 14 * 24 * 3600_000 ? v : null
-  } catch {
-    return null
-  }
-})()
 import InboxButtons from '../../components/inbox/InboxButtons.vue'
 import MatchRuleModal from '../../components/MatchModal.vue'
 import OpenGameCard from '../../components/game/OpenGameCard.vue'
@@ -155,7 +144,7 @@ import { collapseWaitingDuels } from '@/utils/appGame'
 import { GET } from '@/api/client'
 import Comment from '../GameCommentView.vue'
 import {
-  UiButton, UiCard, UiEmptyState, UiIcon, UiIconButton, UiPullIndicator, UiSection, UiSkeleton, UiTopBar,
+  UiButton, UiCard, UiEmptyState, UiIcon, UiIconButton, UiPullIndicator, UiSkeleton, UiTopBar,
 } from '../../components/ui'
 import { useToast } from '../../composables/useToast'
 import { usePullToRefresh } from '../../composables/usePullToRefresh'
@@ -165,38 +154,7 @@ import { feel } from '../../utils/feel'
 // 아직 안 끝난 앱 대결 (내 경기 화면과 같은 자료)
 const HOME_GAMES = 5 // 홈에는 몇 개만, 나머지는 '모두 보기'
 const duels = ref([])
-const myIdNow = ref(null)
-// 이 기기에 남은 마지막 판이 없으면 서버에 묻는다 (11/14 피터로 걷기: 인스타 안 브라우저에서 한 판 하고 가입한 사람이
-// 앱이나 사파리로 다시 오면 기기가 달라 홈이 '모르는 사람들의 경기 목록'이었다). 들어오는 길이 임기응변이라 그 등급이 있으면 그것을 마지막 판으로
-const serverLast = ref(null)
-const lastGame = computed(() => (savedLast && (!savedLast.uid || savedLast.uid === myIdNow.value) ? savedLast : serverLast.value))
-onMounted(async () => {
-  if (savedLast) return
-  const g = (await GET('/api/improv/schools', { quiet: true }).catch(() => null))?.data?.myGrade
-  if (g) serverLast.value = { key: 'improv', title: '임기응변 등급', line: `${g}등급` }
-})
-const appPlayer = computed(() => !!lastGame.value || duels.value.length > 0)
 
-// 막 끝난 대결 (하루 안). 마지막 판 게임의 내 대결에서 결과가 난 것
-const recentResults = ref([])
-async function fetchRecentResults() {
-  const key = lastGame.value?.key
-  if (!key) return
-  const list = (await GET('/api/app-games/{key}/duels', { path: { key } }).catch(() => ({ data: null }))).data
-  if (!list) return
-  const dayAgo = Date.now() - 24 * 3600_000
-  recentResults.value = list.filter((d) => d.result && new Date(d.createdAt).getTime() > dayAgo).slice(0, 2)
-}
-function resultLine(d) {
-  const name = d.opponent?.nickname ? `${d.opponent.nickname}님` : '상대'
-  return d.result === 'WIN' ? `${name}에게 이겼어요` : d.result === 'LOSE' ? `${name}에게 졌어요` : `${josa(name, '과/와')} 비겼어요`
-}
-// 임기응변은 점수 대신 등급이 이 사람의 말이다
-function gradeOf(d) {
-  const m = d.myFeedback?.match(/^(\d)등급/)
-  if (d.key === 'power-level') return '' // 히어로 대결은 점수가 없다
-  return m ? `${m[1]}등급` : d.myScore != null ? `${Math.round(d.myScore)}점` : ''
-}
 // 동네 경기를 펼쳤는지 기억한다 (올 때마다 접혀 다시 눌렀다, 11/11 쌓이는 피로 전수표)
 const showLocal = ref((() => { try { return localStorage.getItem('home_show_local') === '1' } catch { return false } })())
 watch(showLocal, (v) => { try { localStorage.setItem('home_show_local', v ? '1' : '0') } catch { /* 다음에 접혀 있을 뿐 */ } })
@@ -204,7 +162,6 @@ watch(showLocal, (v) => { try { localStorage.setItem('home_show_local', v ? '1' 
 const route = useRoute()
 // 동네를 안 고른 사람에게 전국 경기를 '동네 경기'라고 불렀다 (11/13 실제 기기 한 바퀴)
 const hasDong = ref(true)
-const areaTitle = computed(() => (hasDong.value ? '동네 경기' : '전국 경기'))
 async function loadDong() {
   const r = await GET('/api/neighborhoods/me').catch(() => null)
   if (r) hasDong.value = (r.data?.neighborhoods ?? []).length > 0
@@ -228,7 +185,6 @@ const loadFailed = ref(false)
 async function fetchDuels() {
   const fresh = (await GET('/api/app-games/duels/active').catch(() => ({ data: null }))).data
   duels.value = fresh ? collapseWaitingDuels(fresh) : duels.value
-  fetchRecentResults()
 }
 async function fetchGames() {
   fetchDuels()
@@ -282,7 +238,6 @@ async function cancelApply(game) {
 let stopWatching = null
 onMounted(async () => {
   myId.value = await getMyId().catch(() => null)
-  myIdNow.value = myId.value
   fetchGames()
   // 신청·승인 같은 변화가 생기면 다시 불러온다
   stopWatching = refreshOnChange(fetchGames)

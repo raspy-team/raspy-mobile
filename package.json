@@ -6,11 +6,11 @@
     "serve": "vite",
     "serve:dev": "cross-env VUE_APP_ENV=dev vite",
     "serve:prod": "cross-env VUE_APP_ENV=prod vite",
-    "build": "node scripts/check-api.mjs && vue-tsc --noEmit && cross-env VUE_APP_ENV=prod vite build && node scripts/build-legal.mjs",
+    "build": "node scripts/check-api.mjs && eslint src && vue-tsc --noEmit && cross-env VUE_APP_ENV=prod vite build && node scripts/build-legal.mjs",
     "build:dev": "cross-env VUE_APP_ENV=dev vite build",
     "preview": "vite preview --port 8081",
     "typecheck": "vue-tsc --noEmit",
-    "lint": "eslint --ext .js,.ts,.vue src",
+    "lint": "eslint src",
     "api:check": "node scripts/check-api.mjs",
     "check:names": "node scripts/check-names.mjs",
     "api:sync": "node scripts/sync-api.mjs"
@@ -39,36 +39,26 @@
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "^8.6.0",
+    "@eslint/js": "^9.39.5",
     "@vitejs/plugin-vue": "^5.2.1",
+    "@vue/test-utils": "^2.6.0",
     "autoprefixer": "^10.4.20",
     "cross-env": "^10.0.0",
-    "eslint": "^7.32.0",
+    "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-vue": "^8.7.1",
+    "eslint-plugin-vue": "^9.33.0",
+    "globals": "^17.15.1",
+    "happy-dom": "^21.0.4",
     "openapi-typescript": "^7.4.4",
     "postcss": "^8.4.49",
     "prettier": "^3.6.2",
     "tailwindcss": "^3.4.17",
     "typescript": "~5.6.3",
+    "typescript-eslint": "^8.77.0",
     "vite": "^5.4.11",
+    "vitest": "^2.1.9",
+    "vue-eslint-parser": "^9.4.3",
     "vue-tsc": "^2.1.10"
-  },
-  "eslintConfig": {
-    "root": true,
-    "env": {
-      "browser": true,
-      "node": true,
-      "es2022": true
-    },
-    "extends": [
-      "plugin:vue/vue3-essential",
-      "eslint:recommended"
-    ],
-    "parserOptions": {
-      "ecmaVersion": 2022,
-      "sourceType": "module"
-    },
-    "rules": {}
   },
   "type": "module"
 }

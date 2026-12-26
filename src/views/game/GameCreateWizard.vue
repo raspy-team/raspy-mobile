@@ -198,7 +198,7 @@ import { localIso, quickTimes } from '../../utils/when'
 import { matchTime } from '../../utils/format'
 import { allowedFormats, TEAM_SIZES, GROUP_SIZES, VENUES, isRemote } from '../../utils/gameFormat'
 import {
-  UiAvatar, UiButton, UiCard, UiChip, UiEmptyState, UiInput, UiList, UiListItem, UiListSkeleton, UiSheet, UiSkeleton, UiSpinner, UiTopBar,
+  UiAvatar, UiButton, UiCard, UiChip, UiEmptyState, UiInput, UiList, UiListItem, UiListSkeleton, UiSheet, UiSkeleton, UiTopBar,
 } from '../../components/ui'
 
 const route = useRoute()

@@ -38,7 +38,7 @@
 <script setup>
 // 대상: 이 카드의 선수 중 나와 봇을 뺀 사람. 여럿이면 소식 화면이 고르게 한다
 import { computed, defineProps, defineEmits } from 'vue'
-import { UiButton, UiIcon } from '../ui'
+import { UiIcon } from '../ui'
 
 const props = defineProps({
   post: { type: Object, required: true },

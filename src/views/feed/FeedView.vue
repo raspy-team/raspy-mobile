@@ -167,7 +167,6 @@ import {
 } from '../../components/ui'
 import { useToast } from '../../composables/useToast'
 import { usePullToRefresh } from '../../composables/usePullToRefresh'
-import { shareLink } from '../../utils/share'
 import Comment from '../GameCommentView.vue'
 import { DELETE, POST } from '@/api/client'
 import { playWithMeTooAPI } from '../../api/api'

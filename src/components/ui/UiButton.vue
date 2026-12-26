@@ -47,7 +47,7 @@ const props = defineProps({
 // 누른 일이 오래 걸리면(0.25초 넘는 약속) 버튼이 스스로 돈다 (quality-rules F-2).
 // 화면마다 :loading을 달아야만 돌았는데, 서버를 부르는 버튼 쉰두 개에 빠져 있었다('다시 시도', '받기', '그만두기' …). 도는 동안은 다시 눌리지 않는다
 const attrs = useAttrs()
-const rest = computed(() => { const { onClick, ...r } = attrs; return r })
+const rest = computed(() => { const { onClick: _onClick, ...r } = attrs; return r })
 const auto = ref(false)
 function onClick(e) {
   // 버튼은 눌린 모양으로만 답한다. 누를 때마다 진동·소리를 냈더니 과했다 (11/15 고병연). 진동·소리는 게임의 순간에만 (quality-rules G1-1)

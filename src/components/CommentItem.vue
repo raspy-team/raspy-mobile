@@ -96,7 +96,7 @@ import ReportSheet from './safety/ReportSheet.vue'
 import { UiAiBadge, UiAvatar } from './ui'
 import { timeAgo, who } from '../utils/format'
 
-const props = defineProps({
+defineProps({
   comment: { type: Object, required: true },
   currentUserId: { type: [String, Number], required: false },
   replyingId: { type: [String, Number], required: false },

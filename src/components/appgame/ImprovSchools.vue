@@ -75,7 +75,7 @@ import { UiButton, UiCard, UiIcon, UiSheet } from '../ui'
 type Standings = components['schemas']['Standings']
 // guest: 가입 전(학교를 고르려면 가입). grade: 방금 받은 등급(있으면 문구에 쓴다)
 // noCta: 같은 화면에 가입 버튼이 이미 있으면 여기 버튼은 뺀다
-const props = defineProps<{ guest?: boolean; grade?: number; noCta?: boolean; variant?: 'card' | 'home' }>()
+defineProps<{ guest?: boolean; grade?: number; noCta?: boolean; variant?: 'card' | 'home' }>()
 const emit = defineEmits<{ (e: 'join'): void; (e: 'ready', shown: boolean): void }>()
 const route = useRoute()
 const data = ref<Standings | null>(null)

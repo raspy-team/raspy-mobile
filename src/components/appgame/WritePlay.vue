@@ -26,7 +26,7 @@
 <script setup lang="ts">
 import GameClock from './GameClock.vue'
 // 글로 겨루는 게임 한 판 (한 줄 변명·밸런스 설득): 문제 한 줄을 보고 쓴다. 시간이 다 되면 쓴 데까지 낸다
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { UiButton, UiInput } from '../ui'
 import { useKeyboardFit } from '@/utils/keyboardFit'
 

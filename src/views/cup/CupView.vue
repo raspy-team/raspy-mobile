@@ -110,6 +110,7 @@
 <script setup lang="ts">
 // 기록 대회 (/cup, 12/21 고병연): 릴스를 보고 온 사람이 정해진 초에 멈춰 가장 가까운 기록으로 겨룬다. 홍보 링크의 도착지다.
 // 가입 전에는 연습만(서버에 남기지 않는다). 상금이 걸린 기록은 가입한 뒤, 하루 정해진 횟수만 (까닭은 서버 CupService)
+import { local, LS } from '@/utils/storage'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { GET, POST } from '@/api/client'
@@ -370,7 +371,7 @@ function shareStory() {
   const file = storyFile.value
   if (!file || !story) return
   track('cup_share', { gameKey: KEY, value: 'story' })
-  try { localStorage.setItem('story_shared', '1') } catch { /* 못 남기면 안내가 다시 보일 뿐 */ }
+  try { local.set(LS.STORY_SHARED, '1') } catch { /* 못 남기면 안내가 다시 보일 뿐 */ }
   const link = storyLink()
   void copyText(link)
   // 앱: 인스타 스토리 편집기를 바로 열고 결과 카드를 붙인다 (임기응변 결과와 같게)

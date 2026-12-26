@@ -1,4 +1,5 @@
 // 가입 없이 한 판의 결과 보내기: 친구에게 한 판 붙자, 임기응변 인스타 스토리 그림 찍기·올리기 (GuestPlayView에서 옮김)
+import { local, LS } from '@/utils/storage'
 import { ref, computed, type Ref, type ComputedRef } from 'vue'
 import type { components } from '@/api/schema'
 import { hasNativeInstagram } from '@/utils/nativeBridge'
@@ -80,7 +81,7 @@ export function useGuestShare(c: Ctx) {
     if (!file || !c.playId.value || !story) return  // 그림이 있으면 모듈도 이미 받았다
     const { shareFiles } = story
     track('result_share', { gameKey: c.key, step: c.rounds.value, value: `story${c.gradeTag()}` })
-    try { localStorage.setItem('story_shared', '1') } catch { /* 못 남기면 안내가 다시 보일 뿐 */ }
+    try { local.set(LS.STORY_SHARED, '1') } catch { /* 못 남기면 안내가 다시 보일 뿐 */ }
     const link = storyLink()
     void copyText(link)
     // 앱: 소식 공유와 같이 인스타 스토리 편집기를 바로 열고 결과 카드를 붙인다 (11/11: 임기응변 결과만 일반 공유 창이라 그림 저장으로 끝났다)

@@ -1,5 +1,5 @@
 // 경기 결과의 사진·영상: 점수판에서 찍어 이 기기(IndexedDB)에 담아 둔 것을 고르고 순서를 바꿔 올린다 (12/26 GameResultView에서 옮김)
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 import { ref, computed } from 'vue'
 import api from '../api/api'
 import { confirmDialog } from './useConfirm'

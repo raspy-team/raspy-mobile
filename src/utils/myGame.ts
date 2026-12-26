@@ -2,7 +2,7 @@
 // 경기는 옛 api.js로 받아 타입이 없다
 import { isRemote } from './gameFormat'
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 export type MyGame = any
 
 export const isMulti = (game: MyGame) => !!game?.format && game.format !== 'DUEL'

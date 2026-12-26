@@ -1,6 +1,6 @@
 // 경기 결과(GameResultView)의 결과 읽기: 누가 이겼나, 세트 점수, 확인 기다림, 챔피언, 실력 점수 (12/26 GameResultView에서 옮김)
 // 결과는 옛 api.js로 받아 타입이 없다
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 import { ref, computed } from 'vue'
 import api from '../api/api'
 import { GET } from '../api/client'

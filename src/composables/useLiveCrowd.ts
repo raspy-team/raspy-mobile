@@ -9,7 +9,7 @@ import { useToast } from './useToast'
 export function useLiveCrowd(gameId: string, ruleTitle: () => string | undefined) {
   const { showToast } = useToast()
   const viewers = ref(0)
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   const lastBreak = ref<any>(null)
   const soundOn = ref(crowdSoundOn())
   let offLive: (() => void) | undefined

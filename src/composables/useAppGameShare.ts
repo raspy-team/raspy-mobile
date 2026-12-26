@@ -1,4 +1,5 @@
 // 앱 게임 결과 보내기: 친구에게 도전장, 하루 퍼즐 칸 그림, 소식 카드, 투표 링크, 인스타 스토리 그림 (12/26 AppGameView에서 옮김)
+import { local, LS } from '@/utils/storage'
 import { ref, computed, watch, type Ref, type ComputedRef } from 'vue'
 import type { Router } from 'vue-router'
 import { GET, POST } from '@/api/client'
@@ -206,7 +207,7 @@ export function useAppGameShare({ router, key, game, result, ladderTo, isVote, i
   function shareStory() {
     const file = storyFile.value
     if (!file) return
-    try { localStorage.setItem('story_shared', '1') } catch { /* 안내가 다시 보일 뿐 */ }
+    try { local.set(LS.STORY_SHARED, '1') } catch { /* 안내가 다시 보일 뿐 */ }
     // 손님 결과와 같은 이름: 등급마다 보내는 비율을 본다 (11/11 감정과 체면)
     track('result_share', { gameKey: key.value, value: `story${improvResult.value?.grade ? `;grade=${improvResult.value.grade}` : ''}` })
     // 그림을 누른 사람이 가입 없이 바로 해 볼 링크를 클립보드에 (인스타 링크 스티커에 붙인다)

@@ -89,18 +89,21 @@ async function submitPlace() {
     address: `${manualRegion1.value} ${manualRegion2.value}`,
   }
   emit('update:busy', true)
+  let placed = false
   try {
     await api.post(`/api/games/${props.game.id}/set-region`, {
       roadAddress: placeInfo.address,
       detailAddress: detailedPlace.value ? `${placeInfo.name} ${detailedPlace.value}` : placeInfo.name,
     })
     showPlaceForm.value = false
-    emit('placed')
+    placed = true
   } catch (e) {
     showToast((e as MyGame).response?.data?.message || '장소를 저장하지 못했어요')
   } finally {
     emit('update:busy', false)
   }
+  // 바쁨을 푼 뒤에 알린다: 받는 쪽(경기 시작)은 바쁘면 그냥 돌아가서, 장소를 정해도 경기가 시작되지 않았다 (12/26 화면 나누기 중 찾음)
+  if (placed) emit('placed')
 }
 
 defineExpose({ open })

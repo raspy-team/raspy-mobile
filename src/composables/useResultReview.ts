@@ -1,5 +1,5 @@
 // 경기 결과의 평가: 상대 매너·실력 별, 한마디, 규칙 평가 (12/26 GameResultView에서 옮김)
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 import { ref, computed, type Ref, type ComputedRef } from 'vue'
 import api from '../api/api'
 import { feel } from '../utils/feel'

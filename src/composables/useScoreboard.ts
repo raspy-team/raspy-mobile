@@ -1,6 +1,6 @@
 // 점수판(GamePlayView)의 상태: 점수·세트·시계·카운트다운·경기 기록. 소켓 신호와 서버 기록을 이 규칙으로 맞춘다 (12/26 GamePlayView에서 옮김)
 // 경기는 옛 api.js로 받아 타입이 없다
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 import { ref, computed, reactive, watch, onUnmounted } from 'vue'
 import api from '../api/api'
 import { TEAM_NAMES } from '../utils/gameFormat'

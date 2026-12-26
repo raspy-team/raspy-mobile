@@ -1,4 +1,5 @@
 // '내 경기'(GameView)의 경기 시작: 장소 → 바로 시작 (인증샷은 결과 화면으로, 11/13). 12/26 GameView에서 옮김
+import { local, LS } from '@/utils/storage'
 import { ref, computed, onMounted, onBeforeUnmount, type Ref } from 'vue'
 import { useRouter } from 'vue-router'
 import api from '../api/api'
@@ -29,8 +30,8 @@ export function useGameStart(busy: Ref<boolean>, openPlaceForm: () => void) {
   }
 
   // 시작 사진을 세 번 연달아 건너뛴 사람은 시트 없이 바로 시작한다. 사진은 점수판 '더보기 › 사진 찍기'로 언제든 (11/11 쌓이는 피로 전수표)
-  const skipKey = 'start_photo_skips'
-  const skips = () => { try { return Number(localStorage.getItem(skipKey) || 0) } catch { return 0 } }
+  const skipKey = LS.START_PHOTO_SKIPS
+  const skips = () => { try { return Number(local.get(skipKey) || 0) } catch { return 0 } }
   // 시작은 한 번에: 인증샷 창은 띄우지 않는다 (11/13 앱 기능 좁히기: 코트에 마주 선 순간 매번 단계 하나를 더 거쳤다).
   // 사진은 끝난 뒤 결과 화면에서 원하면 붙인다 (자랑하고 싶은 때도, 사진이 쓰이는 결과 카드·공유 그림도 끝이다)
   function goCamera() {
@@ -40,7 +41,7 @@ export function useGameStart(busy: Ref<boolean>, openPlaceForm: () => void) {
 
   function onPhotoCapture(file: File | null) {
     capturedPhotoFile.value = file
-    try { localStorage.setItem(skipKey, file ? '0' : String(skips() + 1)) } catch { /* 다음에도 시트가 열릴 뿐 */ }
+    try { local.set(skipKey, file ? '0' : String(skips() + 1)) } catch { /* 다음에도 시트가 열릴 뿐 */ }
     confirmStart()
   }
 

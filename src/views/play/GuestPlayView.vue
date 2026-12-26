@@ -136,6 +136,7 @@
 // 끝나면 "점수 저장하고 상대와 붙기"로 시작 화면에 보낸다. 로그인하면 claimGuestPlays가 이 판을 기록으로 옮긴다
 // 눈치 한 판(?q=첫 질문, ?c=친구의 판)은 결과에 문제마다 정답, 내 취향 받기, 친구 도전·공유가 붙는다. 버튼 하나하나 원본 기록(trackLog)에 남긴다
 // 이 기기에 남겨 두는 것은 useGuestSaved, 들어온 길(광고·도전장)은 useGuestInvite, 보내기·스토리 그림은 useGuestShare (12/26 나눔)
+import { local, session, LS, SS } from '@/utils/storage'
 import SaveImageSheet from '../../components/share/SaveImageSheet.vue'
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -192,7 +193,7 @@ const challengeK = typeof route.query.k === 'string' ? route.query.k : undefined
 // 게임 화면으로 넘어가며 초대가 사라져, 아무 문제나 나오는 새 판이 됐고 보낸 친구는 결과를 못 받았다).
 // 다 풀면 그 판을 곧바로 내 기록으로 옮겨(claim) 친구와의 1:1이 된다. 끝난 토큰은 없는 것으로 친다
 const signedIn = tokenAlive()
-if (!signedIn) { try { localStorage.removeItem('raspy_access_token2') } catch { /* 그대로 손님으로 */ } }
+if (!signedIn) { try { local.remove(LS.TOKEN) } catch { /* 그대로 손님으로 */ } }
 const memberOnInvite = signedIn && !!(fromPlay || fromDuel)
 if (signedIn && !memberOnInvite) router.replace({ path: `/play/${key.value}`, query: route.query })
 
@@ -287,7 +288,7 @@ async function submit(answer: string) {
     markGuestPlayed()
     stopWaiting()
     saved.clearPending()
-    try { sessionStorage.removeItem(`improv_play_${play.value.playId}`) } catch { /* 없음 */ } // 성공한 뒤에만 지운다 (가로 훑기 4)
+    try { session.remove(SS.improvPlay(play.value.playId)) } catch { /* 없음 */ } // 성공한 뒤에만 지운다 (가로 훑기 4)
     saved.rememberOpen(null)
     // 임기응변 1~3등급은 이긴 순간과 같은 답 (quality-rules G2-1)
     { const g = key.value === 'improv' ? improvFeedback(result.value.feedback)?.grade : null; feel(g && g <= 3 ? 'win' : result.value.score > 0 ? 'success' : 'lose') }

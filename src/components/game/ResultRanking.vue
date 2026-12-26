@@ -27,7 +27,7 @@
 
 <script setup lang="ts">
 // 경기 결과의 등수 목록: 참가자 투표 중이면 뽑기, 셋 이상이 각자면 등수 표 (GameResultView에서 옮김)
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 import { useRouter } from 'vue-router'
 import { UiAiBadge, UiAvatar, UiBadge, UiButton } from '../ui'
 

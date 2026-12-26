@@ -139,6 +139,7 @@
 <script setup>
 // 내 경기: 할 일(시작·승인·참여) / 기다리는 중 / 끝난 경기로 나눠 보여준다
 // 목록은 useMyGames, 경기 한 장의 판단은 utils/myGame, 시작은 useGameStart, 시트(신청자·시간·장소·빠지기 이유·시작 장소)는 components/game (12/26 나눔)
+import { local, LS } from '@/utils/storage'
 import { ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import api from '../../api/api'
@@ -237,7 +238,7 @@ async function cancelRequest(game) {
 // 만나기 전 안전 수칙: 만나서 하는 경기에 상대가 정해지면 한 번 저절로 (경기마다), 그 뒤엔 더보기에서
 const safetyGame = ref(null)
 const safetySeen = (() => {
-  try { return JSON.parse(localStorage.getItem('safetyTipsSeen') || '[]') } catch { return [] }
+  try { return local.getJSON(LS.SAFETY_TIPS_SEEN, []) } catch { return [] }
 })()
 function openSafety(g) {
   menuGame.value = null
@@ -247,7 +248,7 @@ function closeSafety() {
   const g = safetyGame.value
   if (g && !safetySeen.includes(g.id)) {
     safetySeen.push(g.id)
-    try { localStorage.setItem('safetyTipsSeen', JSON.stringify(safetySeen.slice(-100))) } catch { /* 이번만 닫힌다 */ }
+    try { local.set(LS.SAFETY_TIPS_SEEN, JSON.stringify(safetySeen.slice(-100))) } catch { /* 이번만 닫힌다 */ }
   }
   safetyGame.value = null
 }

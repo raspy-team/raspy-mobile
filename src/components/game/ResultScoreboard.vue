@@ -52,7 +52,7 @@
 
 <script setup lang="ts">
 // 경기 결과의 1:1·팀 점수판: 두 선수, 큰 점수, 세트별 점수 (GameResultView에서 옮김)
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 import { useRouter } from 'vue-router'
 import { UiAiBadge, UiAvatar, UiIcon, UiRollNumber } from '../ui'
 

@@ -36,7 +36,7 @@
 import { tallyLine } from '../../utils/format'
 import { UiAvatar, UiButton } from '../ui'
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 defineProps<{ side: { idx: number; user: any; score: number; sets: number }; locked: boolean; setDots: number; firstHint: boolean }>()
 const emit = defineEmits<{ score: [delta: number] }>()
 </script>

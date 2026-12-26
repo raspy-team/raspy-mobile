@@ -1,4 +1,5 @@
 // 앱 게임 한 개 (/play/:key)의 상태와 흐름: 불러오기 → 판 받기 → 내기 → 결과 (12/26 AppGameView에서 옮김)
+import { local, session, LS, SS } from '@/utils/storage'
 import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { GET, POST } from '@/api/client'
@@ -175,7 +176,7 @@ export function useAppGame() {
     const r = result.value as { myScore?: number; myFeedback?: string } | null
     try {
       // uid: 같은 폰에서 계정을 바꾸면 홈이 앞 사람의 판을 보이지 않게 (경로 4 리뷰 G4)
-      localStorage.setItem('last_app_game', JSON.stringify({ uid: myId.value, key: game.value.key, title: game.value.title, at: Date.now(), line: r?.myFeedback?.split('\n')[0]?.match(/^\d등급/) ? r.myFeedback.split('\n')[0].split(' · ')[0] : r?.myScore != null ? `${r.myScore}${game.value.scoreUnit ?? '점'}` : '' }))
+      local.set(LS.LAST_APP_GAME, JSON.stringify({ uid: myId.value, key: game.value.key, title: game.value.title, at: Date.now(), line: r?.myFeedback?.split('\n')[0]?.match(/^\d등급/) ? r.myFeedback.split('\n')[0].split(' · ')[0] : r?.myScore != null ? `${r.myScore}${game.value.scoreUnit ?? '점'}` : '' }))
     } catch {
       // 못 남기면 홈에 안 보일 뿐이다
     }
@@ -192,7 +193,7 @@ export function useAppGame() {
       // 답이 받아들여진 순간 (quality-rules G1-3). 승패가 바로 난 판은 아래 watch가 win·lose로 답한다
       if (!(result.value?.status === 'COMPLETED' && result.value?.result)) { const g = key.value === 'improv' ? improvFeedback(result.value?.myFeedback)?.grade : null; feel(g && g <= 3 ? 'win' : 'success') }
       // 낸 판의 임기응변 저장은 성공한 뒤에 지운다 (실패하면 다시 열어 이어 낼 수 있게 남겨 둔다, 가로 훑기 4)
-      try { sessionStorage.removeItem(`improv_play_${play.value.playId}`) } catch { /* 없음 */ }
+      try { session.remove(SS.improvPlay(play.value.playId)) } catch { /* 없음 */ }
       play.value = null
       startError.value = ''
       load().catch(() => {})

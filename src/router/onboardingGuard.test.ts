@@ -22,7 +22,7 @@ async function guard() {
   vi.resetModules()
   const mod = await import('./onboardingGuard')
   let fn: ((t: To) => Promise<unknown>) | null = null
-  mod.installOnboardingGuard({ beforeEach: (g: (t: To) => Promise<unknown>) => (fn = g) })
+  mod.installOnboardingGuard({ beforeEach: ((g: (t: To) => Promise<unknown>) => (fn = g)) as never })
   return { run: (t: To) => fn!(t), markOnboarded: mod.markOnboarded }
 }
 

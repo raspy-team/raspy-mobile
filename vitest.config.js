@@ -13,6 +13,9 @@ export default mergeConfig(
       // 시험마다 저장소·가짜 시계를 깨끗이 (한 시험이 남긴 토큰이 다음 시험의 분기를 바꾸지 않게)
       setupFiles: ['src/test/setup.ts'],
       restoreMocks: true,
+      // Node 25+는 자체 localStorage(파일 없으면 undefined)를 전역에 두어 happy-dom 저장소를 가린다.
+      // Vercel은 Node 26이라 12/26 미리보기에서 시험 161개가 모두 실패했다. 시험 프로세스에서만 끈다
+      poolOptions: { forks: { execArgv: ['--no-experimental-webstorage'] } },
     },
   }),
 )

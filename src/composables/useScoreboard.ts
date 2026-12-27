@@ -1,4 +1,4 @@
-// 점수판(GamePlayView)의 상태: 점수·세트·시계·카운트다운·경기 기록. 소켓 신호와 서버 기록을 이 규칙으로 맞춘다 (12/26 GamePlayView에서 옮김)
+// 점수판(GamePlayView)의 상태: 점수·세트·시계·카운트다운·경기 기록. 소켓 신호와 서버 기록을 이 규칙으로 맞춘다 (12/26 GamePlayView에서 옮김, 글자 계산은 utils/scoreboard.ts)
 // 경기는 옛 api.js로 받아 타입이 없다
  
 import { ref, computed, reactive, watch, onUnmounted } from 'vue'
@@ -7,6 +7,7 @@ import { TEAM_NAMES } from '../utils/gameFormat'
 import { liveEnd, liveSync } from '../utils/liveActivity'
 import { feel } from '../utils/feel'
 import { confirmDialog } from './useConfirm'
+import { getTimeStr, scoreLogEntry, gameWinnerLabel, type ScoreLogEntry } from '../utils/scoreboard'
 
 interface Hooks {
   /** 승부가 나면 서버에 경기 끝을 알린다 */
@@ -37,7 +38,7 @@ export function useScoreboard(gameId: string, hooks: Hooks) {
   const toLocalMs = (serverTime: string | number | Date) => new Date(serverTime).getTime() - clockOffset
   let countdownTimer: any = null
   let startedSetIndex = 0 // 이미 시작한 세트. 같은 세트의 시작 신호가 또 와도 점수를 지우지 않는다
-  const logs = ref<{ elapsed: string; message: string; type: string; user: any }[]>([])
+  const logs = ref<ScoreLogEntry[]>([])
   const user1 = ref<any>(null)
   const user2 = ref<any>(null)
   // 서버 sides 안에서 내 편의 자리 (결과 입력이 편 순서로 보낸다)
@@ -194,13 +195,7 @@ export function useScoreboard(gameId: string, hooks: Hooks) {
         else if (currentScore2.value > currentScore1.value) user2SetsWon.value++
       }
     }
-    if (user1SetsWon.value > user2SetsWon.value) {
-      gameWinner.value = '@' + user1.value.nickname
-    } else if (user2SetsWon.value > user1SetsWon.value) {
-      gameWinner.value = '@' + user2.value.nickname
-    } else {
-      gameWinner.value = '무승부'
-    }
+    gameWinner.value = gameWinnerLabel(user1SetsWon.value, user2SetsWon.value, user1.value, user2.value)
   }
 
   function startTimer() {
@@ -248,47 +243,9 @@ export function useScoreboard(gameId: string, hooks: Hooks) {
     }
   }
 
-  function getTimeStr(seconds: number) {
-    if (seconds <= 0) return '00:00'
-    const min = Math.floor(seconds / 60)
-    const sec = seconds % 60
-    const pad = (n: number) => String(n).padStart(2, '0')
-    return `${pad(min)}:${pad(sec)}`
-  }
-
   function addLog(log: any) {
-    const start = new Date(game.totalGameStartedAt)
-    const current = new Date(log.time)
-    const diffSec = Math.floor((current.getTime() - start.getTime()) / 1000)
-    const minutes = String(Math.floor(diffSec / 60)).padStart(2, '0')
-    const seconds = String(diffSec % 60).padStart(2, '0')
-    const elapsed = `${minutes}:${seconds}`
-
-    // 사람의 말로: '-1점 실점 (변경자 - 김철수)'·'리셋함'·'알 수 없는 이벤트'는 개발자 말이었다 (경로 5 리뷰 S9)
-    let message = ''
-    const by = log.userSummary?.nickname
-    if (log.type === 'SCORE') {
-      const target = log.targetId == user1.value.id ? user1.value.nickname : user2.value.nickname
-      message = log.delta > 0 ? `${target} +${log.delta}점` : `${target} 점수 ${-log.delta}점 내림`
-      if (by && by !== target) message += ` · ${by}님이 눌렀어요`
-    } else if (log.type === 'SET') {
-      message = `${by ? by + '님이 ' : ''}${log.setIndex ? log.setIndex + '세트를 ' : '세트를 '}시작했어요`
-    } else if (log.type === 'END_SET') {
-      message = `${by ? by + '님이 ' : ''}${log.setIndex}세트를 끝냈어요`
-    } else if (log.type === 'RESET') {
-      message = `${by ? by + '님이 ' : ''}처음부터 다시 했어요`
-    } else if (log.type === 'FINISH') {
-      message = `경기를 끝냈어요`
-    } else {
-      return
-    }
-
-    logs.value.push({
-      elapsed,
-      message,
-      type: log.type,
-      user: log.userSummary,
-    })
+    const entry = scoreLogEntry(log, game.totalGameStartedAt, user1.value, user2.value)
+    if (entry) logs.value.push(entry)
   }
 
   // 서버 기록으로 점수판을 맞춘다 (처음 열 때, 다시 연결됐을 때, 처음부터 다시 신호를 받았을 때)

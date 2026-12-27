@@ -25,7 +25,7 @@
 <script setup lang="ts">
 // 경기 시작 전 장소 정하기 시트 (GameView에서 옮김). 여는 것은 open(), 바쁨(busy)은 화면과 함께 쓴다
 import { ref, computed, watch, nextTick } from 'vue'
-import api from '../../api/api'
+import { POST } from '../../api/client'
 import { UiButton, UiCard, UiIconButton, UiInput, UiSelect, UiSheet } from '../ui'
 import regionMap from '../../assets/regionMap.json'
 import { parseRegion } from '../../utils/regionParser'
@@ -91,9 +91,13 @@ async function submitPlace() {
   emit('update:busy', true)
   let placed = false
   try {
-    await api.post(`/api/games/${props.game.id}/set-region`, {
-      roadAddress: placeInfo.address,
-      detailAddress: detailedPlace.value ? `${placeInfo.name} ${detailedPlace.value}` : placeInfo.name,
+    // '시간·장소 정하기'와 같은 길로 저장한다. set-region은 서버에서 트랜잭션 밖이라 저장되지 않아, 장소를 정해도 '경기 장소를 먼저 정해 주세요'로 시작이 막혔다 (12/27 화면으로 걷다 찾음)
+    await POST('/api/games/{id}/schedule', {
+      path: { id: Number(props.game.id) },
+      body: {
+        roadAddress: placeInfo.address,
+        detailAddress: detailedPlace.value ? `${placeInfo.name} ${detailedPlace.value}` : placeInfo.name,
+      },
     })
     showPlaceForm.value = false
     placed = true

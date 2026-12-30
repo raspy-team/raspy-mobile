@@ -13,6 +13,7 @@ Rules for anyone working in this repo. Folder, branch and deploy rules: `../rasp
 - New code calls APIs through `GET`/`POST` in `src/api/client.ts` (paths, params and bodies are type-checked). Existing screens (about 40 files) keep `src/api/api.js`; don't migrate them on purpose.
 - Don't poll the server when changing screens. Receive change signals with `refreshOnChange` in `src/websocket/userChannel.ts`.
 - Use storage keys only through `src/utils/storage.ts` (`LS`, `SS`); `api.js` is the only exception.
+- Handle back navigation with the three in `src/utils/backNav.ts` (`returnBack`, `confirmLeave`, `markDetour`). Don't use `transform` to move screens: the fixed header wobbles (11/15).
 
 ## Tests
 - `npm run build` runs lint, types and tests together. Commit only after it passes.
